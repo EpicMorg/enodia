@@ -36,7 +36,7 @@ type ubuntuProbe struct{}
 
 // ubuntuProbeCommand also lists the binary packages and running kernel
 // Canonical's OVAL is matched on (D43), in the same round trip.
-var ubuntuProbeCommand = "cat /etc/os-release 2>/dev/null" + packagesCommand(packagesDpkgBinary)
+var ubuntuProbeCommand = "cat /etc/os-release 2>/dev/null" + packagesCommand(packagesDpkgOrigins)
 
 func (ubuntuProbe) Meta() Meta {
 	return Meta{
@@ -84,9 +84,9 @@ func (ubuntuProbe) Probe(ctx context.Context, t Target) (Observation, error) {
 	if c := fields["VERSION_CODENAME"]; c != "" {
 		obs.Extra["codename"] = c
 	}
-	h := parsePackagesOutput(packagesDpkgBinary, out)
+	h := parsePackagesOutput(packagesDpkgOrigins, out)
 	h.extra(obs.Extra)
-	obs.Packages = h.packages
+	obs.Packages, obs.Origins = h.packages, h.origins
 	obs.DurationMS = time.Since(start).Milliseconds()
 	return obs, nil
 }

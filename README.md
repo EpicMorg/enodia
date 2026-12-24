@@ -475,6 +475,12 @@ same way:
 | Astra Linux SE | `https://dl.astralinux.ru/astra/oval/<1.7\|1.8>_x86-64/oval-definitions-alse-<1.7\|1.8>.xml` |
 | RED OS | `https://redos.red-soft.ru/support/secure/<7.3\|8.0>/redos.xml` |
 
+Packages the distribution didn't build (EPEL, Remi, nginx.org, ...) are not
+in its security data. On `debian`, `ubuntu`, `linuxmint`, `rhel`,
+`rocky-linux`, `almalinux` and `oracle-linux` targets they are left out of the
+matching and shown as "N not covered" next to the CVE count. Add a target for
+the service itself (e.g. `nginx`) to have those checked.
+
 Rocky's own OVAL file is refused: it is far from complete, so Rocky hosts
 are matched against Red Hat's. Parsed OVAL is cached like BDU and NVD.
 

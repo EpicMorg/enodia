@@ -34,7 +34,8 @@ const (
 // 2.3.2-2+b1 (a binNMU) is source acl 2.3.2-2.
 const debianProbeCommand = "cat /etc/os-release; echo '" + debianVersionMarker + "'; cat /etc/debian_version 2>/dev/null || true" +
 	"; echo '" + debianKernelMarker + "'; uname -v 2>/dev/null || true" +
-	"; echo '" + debianPackagesMarker + "'; dpkg-query -W -f='${db:Status-Abbrev}\\t${source:Package}\\t${source:Version}\\n' 2>/dev/null || true"
+	"; echo '" + debianPackagesMarker + "'; dpkg-query -W -f='${db:Status-Abbrev}\\t${source:Package}\\t${source:Version}\\t${Package}\\n' 2>/dev/null || true" +
+	aptOriginsCommand
 
 // debianKernelPattern pulls the kernel package's own Debian version out of
 // `uname -v` — confirmed live: "#1 SMP PREEMPT_DYNAMIC Debian 6.12.107-1
@@ -128,7 +129,8 @@ func (debianProbe) Probe(ctx context.Context, t Target) (Observation, error) {
 	if m := debianKernelPattern.FindStringSubmatch(kernelOut); m != nil {
 		obs.Extra["kernel"] = m[1]
 	}
-	obs.Packages = parseDpkgSourcePackages(packagesOut)
+	packagesOut, originsOut, _ := strings.Cut(packagesOut, aptOriginsMarker)
+	obs.Packages, obs.Origins = parseDpkgSourcePackages(packagesOut, parseAptOrigins(originsOut))
 
 	obs.Version = version
 	obs.Endpoint = "/etc/os-release"
@@ -137,7 +139,7 @@ func (debianProbe) Probe(ctx context.Context, t Target) (Observation, error) {
 }
 
 // parseDpkgSourcePackages reads debianProbeCommand's dpkg-query lines
-// ("<status>\t<source>\t<source version>") into source package ->
+// ("<status>\t<source>\t<source version>[\t<binary>]") into source package ->
 // version, keeping only installed packages: the second status letter is
 // dpkg's current state, and "i" (installed), "W"/"t" (installed, triggers
 // pending) are the ones whose files are on disk. "rc" — removed, config
@@ -147,11 +149,15 @@ func (debianProbe) Probe(ctx context.Context, t Target) (Observation, error) {
 // upgrade), the oldest wins: that's the one still missing a fix. Nil when
 // nothing parsed, so an old inventory and a host without dpkg-query look
 // the same.
-func parseDpkgSourcePackages(out string) map[string]string {
-	var pkgs map[string]string
+//
+// binaryOrigins is parseAptOrigins' binary package -> third-party origin.
+// A source package is third-party, and in origins, only when every
+// installed binary of it is; otherwise the distribution's own binaries
+// alone decide its version.
+func parseDpkgSourcePackages(out string, binaryOrigins map[string]string) (pkgs, origins map[string]string) {
 	for line := range strings.Lines(out) {
 		fields := strings.Split(strings.TrimRight(line, "\r\n"), "\t")
-		if len(fields) != 3 || len(fields[0]) < 2 || !strings.ContainsRune("iWt", rune(fields[0][1])) {
+		if len(fields) < 3 || len(fields[0]) < 2 || !strings.ContainsRune("iWt", rune(fields[0][1])) {
 			continue
 		}
 		name, ver := fields[1], fields[2]
@@ -161,9 +167,27 @@ func parseDpkgSourcePackages(out string) map[string]string {
 		if pkgs == nil {
 			pkgs = map[string]string{}
 		}
-		if have, ok := pkgs[name]; !ok || version.CompareDebian(ver, have) < 0 {
+		origin := ""
+		if len(fields) > 3 {
+			origin = binaryOrigins[fields[3]]
+		}
+		have, ok := pkgs[name]
+		if ok && (origin == "") != (origins[name] == "") {
+			if origin != "" {
+				continue // the distribution's binaries are already in
+			}
+			ok = false // the first one from the distribution
+		}
+		if !ok || version.CompareDebian(ver, have) < 0 {
 			pkgs[name] = ver
+			delete(origins, name)
+			if origin != "" {
+				if origins == nil {
+					origins = map[string]string{}
+				}
+				origins[name] = origin
+			}
 		}
 	}
-	return pkgs
+	return pkgs, origins
 }

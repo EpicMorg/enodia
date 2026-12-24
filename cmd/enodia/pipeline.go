@@ -147,9 +147,10 @@ func assess(ctx context.Context, inv *inventory.File, policy evaluate.Policy, re
 		if cveProduct, cveVersion, edition, ok := cve.Subject(o.Product, o.Version, o.Extra); ok {
 			findings = cveIndex.Lookup(cveProduct, cveVersion, edition)
 		}
-		findings = append(findings, cveIndex.LookupPackages(cve.PackageQuery{
-			Product: o.Product, Version: o.Version, Packages: o.Packages, Modules: o.Modules, Extra: o.Extra,
-		})...)
+		pkgQuery := cve.PackageQuery{
+			Product: o.Product, Version: o.Version, Packages: o.Packages, Modules: o.Modules, Origins: o.Origins, Extra: o.Extra,
+		}
+		findings = append(findings, cveIndex.LookupPackages(pkgQuery)...)
 
 		out = append(out, evaluate.Evaluate(evaluate.Input{
 			Observation: o,
@@ -157,6 +158,8 @@ func assess(ctx context.Context, inv *inventory.File, policy evaluate.Policy, re
 			Cycles:      cycles,
 			ResolveErr:  resolveErr,
 			CVEFindings: findings,
+
+			UncoveredPackages: cveIndex.UncoveredPackages(pkgQuery),
 		}, asOf, policy))
 	}
 	return out

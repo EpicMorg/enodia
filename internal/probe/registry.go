@@ -116,7 +116,7 @@ var builtin = []Probe{
 	// only Docker Hub image found earlier (linuxmintd/mint22-amd64, Mint's
 	// own CI build chroot, which reports the underlying Ubuntu instead),
 	// this is genuinely Mint's own identity.
-	osReleaseFamilyProbe{product: "linuxmint", summary: "Linux Mint", resolver: ResolverRef{Type: "endoflife", ID: "linuxmint"}, match: osReleaseIDEquals("linuxmint"), packages: packagesDpkgBinary},
+	osReleaseFamilyProbe{product: "linuxmint", summary: "Linux Mint", resolver: ResolverRef{Type: "endoflife", ID: "linuxmint"}, match: osReleaseIDEquals("linuxmint"), packages: packagesDpkgOrigins},
 	logstashProbe{},
 	// Verified live via sw_vers over SSH against a real Mac (macOS 15.4).
 	macosProbe{},

@@ -134,6 +134,9 @@ type Input struct {
 	// already resolved): D30 keeps the actual version-range matching in
 	// package cve, not duplicated here.
 	CVEFindings []cve.Finding
+
+	// UncoveredPackages is what cve.Index.UncoveredPackages returned.
+	UncoveredPackages []cve.UncoveredPackage
 }
 
 // Assessment is the verdict for one target as of one point in time.
@@ -158,6 +161,10 @@ type Assessment struct {
 	// OverallSeverity/the CLI's exit code is a policy question (D30 leaves
 	// it open, not decided by omission).
 	CVEs []cve.Finding `json:"cves,omitempty"`
+
+	// UncoveredPackages is the host's third-party packages, which CVEs
+	// says nothing about (see cve.Index.UncoveredPackages).
+	UncoveredPackages []cve.UncoveredPackage `json:"uncoveredPackages,omitempty"`
 
 	PatchSeverity     Severity `json:"patchSeverity"`
 	LifecycleSeverity Severity `json:"lifecycleSeverity"`
@@ -184,6 +191,8 @@ func Evaluate(in Input, asOf time.Time, policy Policy) Assessment {
 		Name:    in.Observation.Name,
 		Product: in.Observation.Product,
 		CVEs:    in.CVEFindings,
+
+		UncoveredPackages: in.UncoveredPackages,
 	}
 
 	switch {

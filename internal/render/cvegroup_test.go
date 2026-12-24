@@ -171,7 +171,7 @@ func TestGroupCVEsPackageFindings(t *testing.T) {
 
 func TestPackageCVEGroupHTML(t *testing.T) {
 	var b strings.Builder
-	writeCVEModalOverlay(&b, "enodia-cve-modal-x", "host-a", debianPackageFindings())
+	writeCVEModalOverlay(&b, "enodia-cve-modal-x", "host-a", debianPackageFindings(), nil)
 	out := b.String()
 	for _, want := range []string{
 		`<strong>linux</strong> 6.12.74-2 &rarr; 6.12.111-1`,
@@ -200,7 +200,7 @@ func TestPackageCVEGroupHTMLOVAL(t *testing.T) {
 		InstalledVersion: "1:3.0.7-24.el9", FixedVersion: "1:3.0.7-28.el9_4", Severity: "moderate",
 		AdvisoryID: "RHSA-2024:6783", AdvisoryURL: "https://access.redhat.com/errata/RHSA-2024:6783",
 		Advisories: []string{"RHSA-2024:2447", "RHSA-2024:6783"},
-	}})
+	}}, nil)
 	out := b.String()
 	for _, want := range []string{
 		`<strong>openssl-libs</strong> 1:3.0.7-24.el9 &rarr; 1:3.0.7-28.el9_4`,

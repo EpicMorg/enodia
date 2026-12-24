@@ -74,7 +74,7 @@ func TestUbuntuProbeReadsPackages(t *testing.T) {
 func TestOSReleaseFamilyPackageRegistrations(t *testing.T) {
 	want := map[string]packageKind{
 		"rhel": packagesRPM, "almalinux": packagesRPM, "oracle-linux": packagesRPM, "rocky-linux": packagesRPM,
-		"linuxmint": packagesDpkgBinary, "alpine-linux": packagesAPK, "redos": packagesRPM, "fedora": packagesNone, "centos-stream": packagesNone,
+		"linuxmint": packagesDpkgOrigins, "alpine-linux": packagesAPK, "redos": packagesRPM, "fedora": packagesNone, "centos-stream": packagesNone,
 	}
 	for product, kind := range want {
 		p, err := Get(product)
@@ -100,7 +100,7 @@ func TestParseRPMPackages(t *testing.T) {
 		"glibc\t(none):2.34-100.el9_4.2\t(none)\n" +
 		"glibc\t(none):2.34-100.el9\t(none)\n" +
 		"garbage\n"
-	pkgs, modules := parseRPMPackages(out, "5.14.0-427.13.1.el9_4.x86_64", "x86_64")
+	pkgs, modules, _ := parseRPMPackages(out, "5.14.0-427.13.1.el9_4.x86_64", "x86_64")
 	want := map[string]string{
 		"bash":        "0:5.1.8-9.el9",
 		"nodejs":      "1:18.20.2-1.module+el9.4.0+21731+46b5c8fd",
@@ -121,7 +121,7 @@ func TestParseRPMPackages(t *testing.T) {
 
 	// Without a running kernel to prefer, installonly packages fall back
 	// to the oldest, like everything else.
-	pkgs, _ = parseRPMPackages(out, "", "")
+	pkgs, _, _ = parseRPMPackages(out, "", "")
 	if pkgs["kernel-core"] != "0:5.14.0-362.8.1.el9_3" {
 		t.Errorf("kernel-core = %q", pkgs["kernel-core"])
 	}
@@ -130,7 +130,7 @@ func TestParseRPMPackages(t *testing.T) {
 // rpm older than 4.14 has no MODULARITYLABEL tag: the probe's fallback
 // query prints two columns, which must parse the same, minus modules.
 func TestParseRPMPackagesWithoutModularityLabel(t *testing.T) {
-	pkgs, modules := parseRPMPackages("bash\t(none):4.2.46-35.el7_9\nopenssl-libs\t1:1.0.2k-26.el7_9\n", "", "")
+	pkgs, modules, _ := parseRPMPackages("bash\t(none):4.2.46-35.el7_9\nopenssl-libs\t1:1.0.2k-26.el7_9\n", "", "")
 	if pkgs["openssl-libs"] != "1:1.0.2k-26.el7_9" || len(pkgs) != 2 || modules != nil {
 		t.Fatalf("got %v, %v", pkgs, modules)
 	}

@@ -8,6 +8,19 @@ below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
 
 ## [Unreleased]
 
+### Added
+
+- Third-party packages on a host (EPEL, Remi, nginx.org, any other
+  repository) are reported as "not covered" next to its CVE count, listed
+  with their origin in the HTML report and as `uncoveredPackages` in JSON.
+  Works for Debian, Ubuntu, Linux Mint and the RHEL family (D74).
+
+### Changed
+
+- Such packages are no longer compared against the distribution's security
+  data, which doesn't describe them. A package whose origin the host can't
+  tell is still matched as before (D74).
+
 ## [2.2.1+0] — 2026-10-27
 
 A maintenance release: probes stop tripping over their own version checks

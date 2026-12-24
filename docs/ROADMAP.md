@@ -1344,21 +1344,9 @@ Everything found running 2.0 against a real ~600-target fleet is done
 Raised in the 2026-10-30 Habr discussion (article 1101784); each confirmed
 against the code before being written down here:
 
-- A "not covered by feed" status for packages, plus package provenance. The
-  OVAL/tracker matching reduces every definition to "source/binary package NAME
-  older than FIXED" (D42, D43), so a package no feed names — anything from EPEL,
-  remi or a vendor repo like nginx.org — produces no finding at all,
-  indistinguishable from "clean". And a third-party package that happens to
-  share a distribution package's name is compared against the distribution's
-  feed as if it were the distribution's (D43, the signature-blind note). Two
-  fixes: mark packages absent from the applicable feed as "not covered" rather
-  than silently clean, and read where each package came from (apt
-  `Origin`/`Component`, rpm `vendor`/`packager`) so a third-party package is not
-  judged against a feed that never described it. The nginx.org case is concrete:
-  a `nginx` source package `1.26.2-1~bookworm` reads as newer than Debian's
-  fixed `1.22.x`, so the package axis stays silent (a false negative); today
-  only a separately-configured `nginx` service target catches it, via
-  nginx.org/NVD/BDU upstream advisories.
+- "Not covered" third-party packages: done for Debian, Ubuntu, Linux Mint and
+  the RHEL family (D74). Left: Astra Linux, RED OS and Alpine, once their
+  repositories' origin values are read on real hosts.
 
 - Flag Ubuntu ESM fixes as Pro-only. Confirmed against the real
   `com.ubuntu.noble.usn.oval.xml` (1061 ESM references): ESM USNs carry `+esm`

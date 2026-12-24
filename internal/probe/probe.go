@@ -199,6 +199,13 @@ type Observation struct {
 	// packages, and nil everywhere else.
 	Modules map[string]string `json:"modules,omitempty"`
 
+	// Origins is, for the Packages that were not built by the distribution
+	// itself, who did: the apt repository's Origin ("nginx") or the rpm
+	// VENDOR ("Fedora Project" for EPEL). The distribution's security data
+	// says nothing about these. A package whose origin the host couldn't
+	// tell is not in here.
+	Origins map[string]string `json:"origins,omitempty"`
+
 	// Resolver overrides Meta().DefaultResolver for this one observation.
 	// Nil means "use the product's static default" — almost every probe
 	// leaves this unset. It exists for a product whose lifecycle calendar

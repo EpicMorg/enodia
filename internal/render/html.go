@@ -551,16 +551,16 @@ func writeCVESection(ew *errWriter, s htmlViewSection, r Report, useTones bool, 
 		for col, cell := range row {
 			if col == cvesCol {
 				a := r.Assessments[i]
-				if len(a.CVEs) == 0 {
+				if len(a.CVEs) == 0 && len(a.UncoveredPackages) == 0 {
 					ew.printf("<td>-</td>")
 					continue
 				}
 				anchor := fmt.Sprintf("enodia-cve-modal-%s-%d", s.view, i)
 				ew.printf(
-					`<td>%d <a href="#%s" class="enodia-cve-info" aria-haspopup="dialog" aria-label="CVE details for %s">&#9432;</a></td>`,
-					distinctCVECount(a.CVEs), anchor, html.EscapeString(a.ID),
+					`<td>%s <a href="#%s" class="enodia-cve-info" aria-haspopup="dialog" aria-label="CVE details for %s">&#9432;</a></td>`,
+					cell, anchor, html.EscapeString(a.ID),
 				)
-				writeCVEModalOverlay(&modals, anchor, a.ID, a.CVEs)
+				writeCVEModalOverlay(&modals, anchor, a.ID, a.CVEs, a.UncoveredPackages)
 				continue
 			}
 			ew.printf("<td>%s</td>", html.EscapeString(cell))
@@ -585,7 +585,7 @@ func writeCVESection(ew *errWriter, s htmlViewSection, r Report, useTones bool, 
 // advisory for it to bdu.fstec.ru's real per-entry page (confirmed live:
 // BDU:2023-06364 -> /vul/2023-06364, see bduURL). A BDU advisory citing
 // no CVE at all is its own line, linked by that BDU URL alone.
-func writeCVEModalOverlay(b *strings.Builder, anchorID, rowID string, findings []cve.Finding) {
+func writeCVEModalOverlay(b *strings.Builder, anchorID, rowID string, findings []cve.Finding, uncovered []cve.UncoveredPackage) {
 	titleID := anchorID + "-title"
 	// "modal" is what gives Bootstrap's own modal-dialog/modal-content
 	// classes their look: Bootstrap 5.3 declares every --bs-modal-*
@@ -637,7 +637,23 @@ func writeCVEModalOverlay(b *strings.Builder, anchorID, rowID string, findings [
 		}
 		b.WriteString("</li>")
 	}
-	b.WriteString(`</ul></div></div></div></div>` + "\n")
+	b.WriteString(`</ul>`)
+	writeUncoveredPackages(b, uncovered)
+	b.WriteString(`</div></div></div></div>` + "\n")
+}
+
+// writeUncoveredPackages lists the packages the distribution's security
+// data doesn't describe, after the CVEs of those it does.
+func writeUncoveredPackages(b *strings.Builder, pkgs []cve.UncoveredPackage) {
+	if len(pkgs) == 0 {
+		return
+	}
+	fmt.Fprintf(b, `<details class="small mt-2"><summary>Not covered: %d third-party package(s), not checked for CVEs</summary><ul>`, len(pkgs))
+	for _, p := range pkgs {
+		fmt.Fprintf(b, `<li><strong>%s</strong> %s <span class="text-body-secondary">(%s)</span></li>`,
+			html.EscapeString(p.Package), html.EscapeString(p.Version), html.EscapeString(p.Origin))
+	}
+	b.WriteString(`</ul></details>`)
 }
 
 // writePackageCVEGroup is one package-level group's line: the package,

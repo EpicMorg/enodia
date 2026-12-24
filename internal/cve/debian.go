@@ -122,6 +122,9 @@ func (idx *Index) lookupDebian(q PackageQuery) []Finding {
 		return nil
 	}
 	installed := maps.Clone(q.Packages)
+	for src := range q.Origins {
+		delete(installed, src)
+	}
 	delete(installed, "linux")
 	if k := q.Extra["kernel"]; k != "" {
 		installed["linux"] = k

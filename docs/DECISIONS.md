@@ -2371,7 +2371,7 @@ is not evaluated:
 - The OS-is-installed checks: the file is already per release.
 - Package signing keys: the probe doesn't read signatures, so a
   third-party package with a distribution package's name is compared as
-  if it were the distribution's.
+  if it were the distribution's. (Changed by D74.)
 - kpatch state.
 
 The scoping conditions each come from a real case:
@@ -3420,4 +3420,44 @@ the missing directory, and with the directory made by hand for having no
 what a wrong mount looks like. Instead `cve update` now reports such a
 path as an error, telling the user to name a release or branch or drop the
 key, and exits 1.
+
+## D74 — Third-party packages are "not covered", told by origin, not by absence from the feed
+
+**Changes D42 and D43,** which compared every package by name alone. An
+nginx.org `nginx` was judged by Debian's fixes for Debian's `nginx`, and an
+EPEL package gave no finding, looking the same as a clean one.
+
+**Absence from a feed is not used as the signal.** The feeds list only
+packages that ever had a security fix, so a clean distribution package is
+usually absent too. What counts is who built the package. The probes read
+that in the same SSH command, without root, into the optional
+`Observation.Origins`, for third-party packages only:
+- **rpm:** the `VENDOR` tag. Read live: EPEL is "Fedora Project", nginx.org
+  "NGINX Packaging", Remi "Remi's RPM repository", and each RHEL-family
+  distribution has its own. Those five are one set, because a migrated host
+  keeps the old distribution's rebuilds.
+- **dpkg:** the package itself doesn't say (no `Origin` field, and Debian
+  maintainers are individuals), so `apt-cache policy` tells which repository
+  lists the installed version, and that repository's `Origin`.
+
+**Unknown origin stays matched.** Ubuntu's archive keeps only the newest
+update, so an outdated distribution package is listed by no repository:
+11 packages of a real ubuntu:24.04 image. Those are the very packages with
+missing fixes. The same goes for a host without apt lists.
+
+**Internal mirrors.** Any repository offering `libc6` counts as the
+distribution, whatever its `Origin`. If none does, or an rpm host's `glibc`
+has an unknown vendor, no package is called third-party.
+
+**Cost.** `apt-cache policy` took about 2s for 1990 packages on a real
+host. The SSH session has one deadline (10s by default), so the calls are
+capped at 6s together: a slow host loses origins, not its version.
+
+**Known limits:**
+- Astra Linux, RED OS and Alpine are unchanged. Their origin values were not
+  checked on real hosts.
+- A third-party package whose installed version is gone from its repository,
+  or a `.deb` installed by hand, has no known origin and is still matched.
+- A mirror split by its own `Origin` values, with `libc6` in only some of
+  them, has the rest counted as third-party. They show as not covered.
 

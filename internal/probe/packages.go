@@ -18,6 +18,10 @@ const (
 	// (debianProbe lists source packages instead — the Debian Security
 	// Tracker's key — with its own command.)
 	packagesDpkgBinary
+	// packagesDpkgOrigins is packagesDpkgBinary plus where each package
+	// was installed from. Not used for Astra Linux, whose repositories'
+	// Origin values haven't been checked on a real host.
+	packagesDpkgOrigins
 	// packagesRPM lists binary packages with their AppStream module
 	// stream: what RHEL-family OVAL names.
 	packagesRPM
@@ -44,14 +48,19 @@ const (
 //
 // rpm's MODULARITYLABEL needs rpm 4.14+ (RHEL 8+); an older rpm rejects
 // the whole query over the unknown tag, so it's retried without it.
+// VENDOR says who built the package (see thirdPartyRPMs).
 func packagesCommand(kind packageKind) string {
 	uname := "; echo '" + unameMarker + "'; uname -r 2>/dev/null || echo; uname -m 2>/dev/null || echo; uname -v 2>/dev/null || echo"
 	switch kind {
-	case packagesDpkgBinary:
-		return uname + "; echo '" + packagesMarker + "'; dpkg-query -W -f='${db:Status-Abbrev}\\t${Package}\\t${Version}\\n' 2>/dev/null || true"
+	case packagesDpkgBinary, packagesDpkgOrigins:
+		cmd := uname + "; echo '" + packagesMarker + "'; dpkg-query -W -f='${db:Status-Abbrev}\\t${Package}\\t${Version}\\n' 2>/dev/null || true"
+		if kind == packagesDpkgOrigins {
+			cmd += aptOriginsCommand
+		}
+		return cmd
 	case packagesRPM:
 		const qf = `%{NAME}\t%{EPOCH}:%{VERSION}-%{RELEASE}`
-		return uname + "; echo '" + packagesMarker + "'; rpm -qa --qf '" + qf + `\t%{MODULARITYLABEL}\n' 2>/dev/null || rpm -qa --qf '` + qf + `\n' 2>/dev/null || true`
+		return uname + "; echo '" + packagesMarker + "'; rpm -qa --qf '" + qf + `\t%{MODULARITYLABEL}\t%{VENDOR}\n' 2>/dev/null || rpm -qa --qf '` + qf + `\t(none)\t%{VENDOR}\n' 2>/dev/null || true`
 	case packagesAPK:
 		// apk's own database, not `apk info`: it has each package's origin
 		// (o:) next to its name (P:) and version (V:), in one read.
@@ -63,7 +72,7 @@ func packagesCommand(kind packageKind) string {
 // hostPackages is what packagesCommand's output parses into.
 type hostPackages struct {
 	kernelRelease, arch, kernelVersion string
-	packages, modules                  map[string]string
+	packages, modules, origins         map[string]string
 }
 
 // parsePackagesOutput splits the output after an OS probe's own part
@@ -83,10 +92,12 @@ func parsePackagesOutput(kind packageKind, out string) hostPackages {
 		}
 	}
 	switch kind {
-	case packagesDpkgBinary:
+	case packagesDpkgBinary, packagesDpkgOrigins:
+		pkgOut, originsOut, _ := strings.Cut(pkgOut, aptOriginsMarker)
 		h.packages = parseDpkgPackages(pkgOut)
+		h.origins = parseAptOrigins(originsOut)
 	case packagesRPM:
-		h.packages, h.modules = parseRPMPackages(pkgOut, h.kernelRelease, h.arch)
+		h.packages, h.modules, h.origins = parseRPMPackages(pkgOut, h.kernelRelease, h.arch)
 	case packagesAPK:
 		h.packages = parseAPKPackages(pkgOut)
 	}
@@ -107,10 +118,11 @@ func (h hostPackages) extra(into map[string]string) {
 // rule) and, for a name installed at several versions (multiarch
 // leftovers), the oldest.
 func parseDpkgPackages(out string) map[string]string {
-	return parseDpkgSourcePackages(out)
+	pkgs, _ := parseDpkgSourcePackages(out, nil)
+	return pkgs
 }
 
-// parseRPMPackages reads "<name>\t<epoch>:<version>-<release>[\t<modularity label>]"
+// parseRPMPackages reads "<name>\t<epoch>:<version>-<release>[\t<modularity label>\t<vendor>]"
 // lines. rpm prints a missing epoch as "(none)", normalised to 0 (what
 // the OVAL data writes). gpg-pubkey entries are rpm's imported signing
 // keys, not packages.
@@ -120,7 +132,8 @@ func parseDpkgPackages(out string) map[string]string {
 // default): the one matching the running kernel (uname -r, minus its
 // ".<arch>" suffix) wins, since that's the one exposed, and otherwise the
 // oldest, the one still missing a fix.
-func parseRPMPackages(out, kernelRelease, arch string) (pkgs, modules map[string]string) {
+func parseRPMPackages(out, kernelRelease, arch string) (pkgs, modules, origins map[string]string) {
+	vendors := map[string]string{}
 	running := strings.TrimSuffix(kernelRelease, "."+arch)
 	isRunning := func(evr string) bool {
 		_, vr, _ := strings.Cut(evr, ":")
@@ -149,6 +162,10 @@ func parseRPMPackages(out, kernelRelease, arch string) (pkgs, modules map[string
 		}
 		pkgs[name] = evr
 		delete(modules, name)
+		delete(vendors, name)
+		if len(fields) > 3 && fields[3] != "" && fields[3] != "(none)" {
+			vendors[name] = fields[3]
+		}
 		if len(fields) > 2 {
 			// "nodejs:20:9030020230906102914:rhel9" -> "nodejs:20"
 			if parts := strings.SplitN(fields[2], ":", 3); len(parts) >= 2 && fields[2] != "(none)" {
@@ -159,7 +176,7 @@ func parseRPMPackages(out, kernelRelease, arch string) (pkgs, modules map[string
 			}
 		}
 	}
-	return pkgs, modules
+	return pkgs, modules, thirdPartyRPMs(vendors)
 }
 
 // parseAPKPackages reads /lib/apk/db/installed's P:/V:/o: lines (one
