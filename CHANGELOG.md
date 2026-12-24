@@ -6,7 +6,13 @@ Notable changes to enodia, release by release. Tags follow this project's own
 change, not to sidestep a real version bump. Full reasoning behind any change
 below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
 
-## [Unreleased]
+## [2.3.0+0] — 2026-12-24
+
+CVEs reach your monitoring: `/metrics` counts them by severity and owner and
+says since when, with ready-made alerts for Zabbix and Alertmanager. Packages
+from third-party repositories are reported as not covered instead of being
+matched against the distribution's data, and fixes that need Ubuntu Pro are
+marked. Existing configs keep working.
 
 ### Added
 
