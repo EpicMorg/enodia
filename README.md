@@ -475,6 +475,10 @@ same way:
 | Astra Linux SE | `https://dl.astralinux.ru/astra/oval/<1.7\|1.8>_x86-64/oval-definitions-alse-<1.7\|1.8>.xml` |
 | RED OS | `https://redos.red-soft.ru/support/secure/<7.3\|8.0>/redos.xml` |
 
+Some Ubuntu fixes are published only for Ubuntu Pro subscribers. Those
+findings say "needs Ubuntu Pro" and name the newest version available
+without it, if there is one.
+
 Packages the distribution didn't build (EPEL, Remi, nginx.org, ...) are not
 in its security data. On `debian`, `ubuntu`, `linuxmint`, `rhel`,
 `rocky-linux`, `almalinux` and `oracle-linux` targets they are left out of the

@@ -677,6 +677,12 @@ func writePackageCVEGroup(b *strings.Builder, g cveGroup) {
 	if f.Severity != "" {
 		fmt.Fprintf(b, " &mdash; %s", html.EscapeString(f.Severity))
 	}
+	if f.Subscription != "" {
+		fmt.Fprintf(b, " &mdash; <strong>needs %s</strong>", html.EscapeString(f.Subscription))
+		if f.FreeFixedVersion != "" {
+			fmt.Fprintf(b, " (without it, %s fixes some)", html.EscapeString(f.FreeFixedVersion))
+		}
+	}
 	fmt.Fprintf(b, ` <span class="text-body-secondary">(%s)</span></div>`, html.EscapeString(f.Source))
 	fmt.Fprintf(b, `<details class="small text-body-secondary"><summary>%d CVE</summary>`, len(f.CVEIDs))
 	if len(f.Advisories) > 0 {

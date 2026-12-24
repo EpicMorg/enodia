@@ -1348,16 +1348,6 @@ against the code before being written down here:
   the RHEL family (D74). Left: Astra Linux, RED OS and Alpine, once their
   repositories' origin values are read on real hosts.
 
-- Flag Ubuntu ESM fixes as Pro-only. Confirmed against the real
-  `com.ubuntu.noble.usn.oval.xml` (1061 ESM references): ESM USNs carry `+esm`
-  fixed versions behind a single package-version criterion, with no gate on
-  whether `esm-apps`/Pro is enabled, so `internal/cve/oval.go` reads the `+esm`
-  version out of the state evr like any other fix and a host without Ubuntu Pro
-  is reported vulnerable with a fix it cannot install. The verdict is correct
-  (the package really is unpatched), but the finding should say the fix needs
-  Ubuntu Pro — detect the `+esm` version suffix and label it, or at least
-  document it.
-
 - Architecture-scoped CVEs on the service axis. Package-level OVAL already
   respects architecture (Oracle's x86_64/aarch64 branches: `internal/cve/oval.go`
   `Arch`, filtered in `internal/cve/packages.go`), but the product-level NVD/BDU

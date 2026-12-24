@@ -14,6 +14,9 @@ below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
   repository) are reported as "not covered" next to its CVE count, listed
   with their origin in the HTML report and as `uncoveredPackages` in JSON.
   Works for Debian, Ubuntu, Linux Mint and the RHEL family (D74).
+- Ubuntu findings say when the fix is published only for Ubuntu Pro, and
+  which version is available without it, if any: in the HTML report, and in
+  JSON as `Subscription` and `FreeFixedVersion` (D75).
 
 ### Changed
 

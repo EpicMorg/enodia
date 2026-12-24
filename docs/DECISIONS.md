@@ -3461,3 +3461,31 @@ capped at 6s together: a slow host loses origins, not its version.
 - A mirror split by its own `Origin` values, with `libc6` in only some of
   them, has the rest counted as third-party. They show as not covered.
 
+## D75 — Ubuntu fixes that need Ubuntu Pro are marked, not dropped
+
+**Extends D43.** Canonical's OVAL lists fixes from its ESM archives next to
+ordinary ones, with nothing in the criteria about a subscription. A host
+without Ubuntu Pro was told to install a version `apt` can't offer it. The
+host really is vulnerable, so the finding stays and says what it needs.
+
+**Three signs, all needed.** Checked on the full noble, jammy, focal and
+bionic files:
+- **The archive in the criterion's comment** ("git source package in
+  esm-infra/bionic") covers most packages. 93 of these fixes, openjdk and
+  python among them, have ordinary versions, so the suffix alone misses them.
+- **The `+esm1` / `~esm1` version suffix** covers two bionic fixes whose
+  comment names the plain archive.
+- **The notice's text, for kernels.** Their criteria name no archive and
+  their versions have no suffix: 672 kernel checks in bionic and 538 in focal
+  are Pro-only by "Available with Ubuntu Pro" alone. A notice that also says
+  "No subscription required" is not marked.
+
+**Both versions are kept.** A finding is one package with every missing fix
+(D42), and its newest fix may be the Pro one while an older one is free.
+`FixedVersion` stays the version that closes everything, `Subscription` names
+what it needs, and `FreeFixedVersion` is the newest missing fix available
+without it. When an ordinary update is the newest, nothing is marked.
+
+**Known limit:** the probe doesn't read whether the host is attached to Pro,
+so the mark appears on attached hosts too.
+

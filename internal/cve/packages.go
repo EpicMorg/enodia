@@ -119,6 +119,18 @@ type packageAggregate struct {
 	fixed      string
 	severity   string
 	newest     *ovalAdvisory // the advisory carrying the newest fix
+	pro        bool          // some fix needs Ubuntu Pro
+	free       string        // the newest fix that doesn't, set by addOVAL only
+}
+
+// addOVAL is add for a fix that may need Ubuntu Pro.
+func (a *packageAggregate) addOVAL(fixed string, pro bool, adv *ovalAdvisory) {
+	a.add(fixed, adv.Severity, adv)
+	if pro {
+		a.pro = true
+	} else if a.free == "" || a.cmp(fixed, a.free) > 0 {
+		a.free = fixed
+	}
 }
 
 func (a *packageAggregate) add(fixed, severity string, adv *ovalAdvisory, cves ...string) {
@@ -154,6 +166,10 @@ func (a *packageAggregate) finding(source, pkg, installed string) (Finding, bool
 		RangeText:        "< " + a.fixed,
 		Severity:         a.severity,
 		Title:            fmt.Sprintf("%s %s: %d CVE(s) fixed in %s", pkg, installed, len(cves), a.fixed),
+	}
+	if a.pro && (a.free == "" || a.cmp(a.free, a.fixed) < 0) {
+		f.Subscription, f.FreeFixedVersion = "Ubuntu Pro", a.free
+		f.Title += " (needs Ubuntu Pro)"
 	}
 	if len(a.advisories) > 0 {
 		f.Advisories = slices.Clone(a.advisories)
@@ -285,7 +301,7 @@ func (idx *Index) lookupOVAL(q PackageQuery) []Finding {
 				continue // Oracle's Ksplice/FIPS rebuilds and the ordinary packages are fixed separately
 			}
 			if cmp(have, fix.Fixed) < 0 {
-				agg.add(fix.Fixed, fix.adv.Severity, fix.adv)
+				agg.addOVAL(fix.Fixed, fix.Pro, fix.adv)
 			}
 		}
 		if f, ok := agg.finding("oval", pkg, have); ok {
@@ -303,7 +319,7 @@ func (idx *Index) lookupOVAL(q PackageQuery) []Finding {
 				if byFlavour[k.Flavour] == nil {
 					byFlavour[k.Flavour] = &packageAggregate{cmp: cmp, rank: vendorSeverityRank}
 				}
-				byFlavour[k.Flavour].add(k.Fixed, k.adv.Severity, k.adv)
+				byFlavour[k.Flavour].addOVAL(k.Fixed, k.Pro, k.adv)
 			}
 			for _, flavour := range slices.Sorted(maps.Keys(byFlavour)) {
 				if f, ok := byFlavour[flavour].finding("oval", "kernel "+flavour+" ("+kr+")", have); ok {

@@ -40,6 +40,12 @@ type Finding struct {
 	FixedVersion     string   `json:",omitempty"`
 	AdvisoryURL      string   `json:",omitempty"`
 	Advisories       []string `json:",omitempty"`
+	// Subscription names the paid subscription FixedVersion is published
+	// under ("Ubuntu Pro"); empty for an ordinary update.
+	// FreeFixedVersion is then the newest missing fix available without
+	// it, which closes only some of CVEIDs; empty when there is none.
+	Subscription     string `json:",omitempty"`
+	FreeFixedVersion string `json:",omitempty"`
 
 	rng versionRange
 }
