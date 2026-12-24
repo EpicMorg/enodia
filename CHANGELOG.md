@@ -6,6 +6,16 @@ Notable changes to enodia, release by release. Tags follow this project's own
 change, not to sidestep a real version bump. Full reasoning behind any change
 below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
 
+## [2.3.2+0] — 2026-12-24
+
+CVE severities in `/metrics` are right on Ubuntu and the RHEL family.
+
+### Fixed
+- `/metrics` counted every CVE of an Ubuntu, RHEL, AlmaLinux or Oracle Linux
+  notice at the severity of the whole notice, so one critical kernel notice
+  turned hundreds of low and medium CVEs critical. Each CVE now has its own
+  rating. Totals and Debian are unaffected (D81).
+
 ## [2.3.1+0] — 2026-12-24
 
 Keycloak targets keep working without anyone renewing a token by hand.

@@ -3638,3 +3638,21 @@ reading and changing `master`.
 26.8 also rejects a token without the `kc-admin-api` client scope (401, even
 with the `admin` role). A role that is too weak gets a 200 without
 `systemInfo`, so a reply without a version now hints at the role.
+
+## D81 — A CVE's severity is its own, not its notice's
+
+**What went wrong.** The metrics (D78) gave every CVE in an OVAL notice the
+notice's severity, which is that of its worst CVE. Kernel notices list
+hundreds. On a real Ubuntu 24.04 host 6,730 of 7,029 open CVEs came out
+critical; by Canonical's own rating it is 91. The number of CVEs was right.
+
+**Now each CVE is read with its own rating:** Canonical's `priority`, Red Hat's
+and AlmaLinux's `impact`, and for Oracle, which has neither, the CVSS score.
+Where a feed rates only the notice, its word counts if the notice has a
+single CVE; otherwise NVD decides, and without NVD the CVE is `unknown`.
+
+**Canonical's `priority`, not the `cvss_severity` next to it:** D78 keeps the
+distribution's own judgement, which knows how the package is built and used.
+
+The package's severity in the reports is still the notice's: there it
+describes the update, not one CVE.

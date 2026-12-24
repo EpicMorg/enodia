@@ -148,6 +148,9 @@ func (a *packageAggregate) addFix(fixed, severity string, free bool, adv *ovalAd
 	}
 	level := severityLevel(severity)
 	for _, id := range cves {
+		if adv != nil {
+			level = adv.level(id)
+		}
 		d := a.perCVE[id]
 		d.free = d.free || free
 		if d.severity == "" || levelRank(level) > levelRank(d.severity) {

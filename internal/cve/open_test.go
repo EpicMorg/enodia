@@ -3,7 +3,10 @@
 package cve
 
 import (
+	"maps"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -149,5 +152,64 @@ func TestCoveredScopes(t *testing.T) {
 	}
 	if got := (*Index)(nil).CoveredScopes("nginx", "1", PackageQuery{}); got != nil {
 		t.Errorf("no data loaded: got %v", got)
+	}
+}
+
+// Feeds rate the notice and, mostly, each CVE in it. The two differ: a
+// kernel notice takes the rating of its worst CVE.
+func TestOVALRatesEachCVE(t *testing.T) {
+	want := map[string]map[string]string{
+		"oval_ubuntu_focal.xml": {"CVE-2024-53168": LevelHigh, "CVE-2021-47211": LevelMedium, "CVE-2022-49636": LevelLow},
+		"oval_rhel9.xml":        {"CVE-2024-6119": LevelMedium},
+		"oval_alma9.xml":        {"CVE-2024-6119": LevelMedium},
+		"oval_oracle9.xml":      {"CVE-2025-15467": LevelCritical, "CVE-2025-15468": LevelMedium, "CVE-2026-14456": LevelHigh},
+	}
+	for file, levels := range want {
+		dir := t.TempDir()
+		for _, pass := range []string{"parsed", "cached"} {
+			idx, err := LoadOVALCached(filepath.Join("testdata", file), dir, nil)
+			if err != nil {
+				t.Fatalf("%s: %v", file, err)
+			}
+			got := map[string]string{}
+			for _, rel := range idx.oval {
+				advs := []*ovalAdvisory{}
+				for _, fixes := range rel.fixes {
+					for _, f := range fixes {
+						advs = append(advs, f.adv)
+					}
+				}
+				for _, k := range rel.kernels {
+					advs = append(advs, k.adv)
+				}
+				for _, adv := range advs {
+					for _, id := range adv.CVEs {
+						got[id] = adv.level(id)
+					}
+				}
+			}
+			for id, level := range levels {
+				if got[id] != level {
+					t.Errorf("%s, %s: %s is %q, want %q", file, pass, id, got[id], level)
+				}
+			}
+		}
+	}
+}
+
+func TestOVALNoticeSeverityIsNotSpread(t *testing.T) {
+	many := &ovalAdvisory{ID: "X-1", Severity: "critical", CVEs: []string{"CVE-2024-1", "CVE-2024-2"}, Levels: map[string]string{"CVE-2024-1": LevelLow}}
+	one := &ovalAdvisory{ID: "X-2", Severity: "important", CVEs: []string{"CVE-2024-3"}}
+	agg := packageAggregate{cmp: strings.Compare, rank: vendorSeverityRank}
+	agg.addOVAL("2", false, many)
+	agg.addOVAL("2", false, one)
+	f, _ := agg.finding("ubuntu", "p", "1")
+	got := map[string]string{}
+	for _, c := range (&Index{ratings: rated("CVE-2024-2", "medium")}).OpenCVEs([]Finding{f}) {
+		got[c.ID] = c.Severity
+	}
+	want := map[string]string{"CVE-2024-1": LevelLow, "CVE-2024-2": LevelMedium, "CVE-2024-3": LevelHigh}
+	if !maps.Equal(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
 	}
 }
