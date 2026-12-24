@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package cvestate remembers, between runs, when each target was first
-// seen with each open CVE, and what was open on it when it last answered.
+// seen with each open CVE, and what was open on it, and which version it
+// had, when it last answered.
 //
 // Neither can be told from one inventory: how long a CVE has been open
 // needs a start date, and a target that doesn't answer must not look like
@@ -41,6 +42,11 @@ type target struct {
 	Product     string             `json:"product"`
 	LastSuccess time.Time          `json:"lastSuccess,omitzero"`
 	Scopes      map[string]*scoped `json:"scopes,omitempty"`
+
+	// The version and the branch it was compared with.
+	Version string `json:"version,omitempty"`
+	Latest  string `json:"latest,omitempty"`
+	Cycle   string `json:"cycle,omitempty"`
 }
 
 // scoped is one cve scope of one target. Checked is false when the last
@@ -88,7 +94,7 @@ func Open(path string) (*State, error) {
 }
 
 // Apply records r, fills in its assessments' FirstSeen dates and, for the
-// targets that didn't answer, their last known CVEs, then saves. r is
+// targets that didn't answer, their last known version and CVEs, then saves. r is
 // complete even when saving fails.
 //
 // Targets missing from r are forgotten. An inventory older than the last
@@ -125,7 +131,8 @@ func (s *State) Apply(r *render.Report) error {
 
 // record dates a's CVEs and returns the target's new state.
 func record(a *evaluate.Assessment, prev *target, asOf time.Time) *target {
-	t := &target{Product: a.Product, LastSuccess: a.LastSuccess, Scopes: map[string]*scoped{}}
+	t := &target{Product: a.Product, LastSuccess: a.LastSuccess, Scopes: map[string]*scoped{},
+		Version: a.Version, Latest: a.LatestInCycle, Cycle: a.MatchedCycle}
 	for _, scope := range a.CVEScopes {
 		t.Scopes[scope] = &scoped{Checked: true, CVEs: map[string]openCVE{}}
 	}
@@ -157,6 +164,7 @@ func record(a *evaluate.Assessment, prev *target, asOf time.Time) *target {
 // restore gives a, which didn't answer, what was last known about it.
 func (t *target) restore(a *evaluate.Assessment) {
 	a.LastSuccess = t.LastSuccess
+	a.Version, a.LatestInCycle, a.MatchedCycle = t.Version, t.Latest, t.Cycle
 	a.OpenCVEs, a.CVEScopes = nil, nil
 	for _, scope := range []string{cve.ScopePackage, cve.ScopeService} {
 		known := t.Scopes[scope]

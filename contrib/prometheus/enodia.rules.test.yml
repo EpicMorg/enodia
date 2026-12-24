@@ -17,6 +17,11 @@ tests:
       - {series: 'enodia_last_success_timestamp_seconds{job="enodia",instance="e",id="web"}', values: '0+3600x900'}
       - {series: 'enodia_lifecycle_status{job="enodia",instance="e",id="web",status="eol"}', values: '1x900'}
       - {series: 'enodia_lifecycle_status{job="enodia",instance="e",id="app",status="active"}', values: '1x900'}
+      # Both are behind; for "web", out of support already says it.
+      - {series: 'enodia_version_info{job="enodia",instance="e",id="app",product="debian",owner="billing",version="13.5",latest="13.8",cycle="13"}', values: '1x767'}
+      - {series: 'enodia_version_info{job="enodia",instance="e",id="web",product="nginx",owner="platform",version="1.20.1",latest="1.20.2",cycle="1.20"}', values: '1x900'}
+      - {series: 'enodia_patch_status{job="enodia",instance="e",id="app",status="behind"}', values: '1x767'}
+      - {series: 'enodia_patch_status{job="enodia",instance="e",id="web",status="behind"}', values: '1x900'}
       - {series: 'enodia_cves{job="enodia",instance="e",id="app",owner="billing",scope="package",fix="available",severity="critical"}', values: '7x767 0x130'}
       - {series: 'enodia_cves{job="enodia",instance="e",id="app",owner="billing",scope="package",fix="available",severity="high"}', values: '34x767 0x130'}
       - {series: 'enodia_cves{job="enodia",instance="e",id="web",owner="platform",scope="service",fix="unknown",severity="critical"}', values: '3x900'}
@@ -28,6 +33,7 @@ tests:
         exp_samples:
           - {labels: '{alertname="EnodiaOutOfSupport",id="web",owner="platform"}', value: 1}
           - {labels: '{alertname="EnodiaTargetSilent",id="dead",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaBehind",id="app",owner="billing"}', value: 1}
           - {labels: '{alertname="EnodiaCriticalCVE",id="app",owner="billing"}', value: 1}
           - {labels: '{alertname="EnodiaHighCVE",id="app",owner="billing"}', value: 1}
       - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})
@@ -35,6 +41,7 @@ tests:
         exp_samples:
           - {labels: '{alertname="EnodiaOutOfSupport",id="web",owner="platform"}', value: 1}
           - {labels: '{alertname="EnodiaTargetSilent",id="dead",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaBehind",id="app",owner="billing"}', value: 1}
           - {labels: '{alertname="EnodiaCriticalCVEOverdue",id="app",owner="billing"}', value: 1}
           - {labels: '{alertname="EnodiaHighCVE",id="app",owner="billing"}', value: 1}
       - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})
@@ -42,6 +49,7 @@ tests:
         exp_samples:
           - {labels: '{alertname="EnodiaOutOfSupport",id="web",owner="platform"}', value: 1}
           - {labels: '{alertname="EnodiaTargetSilent",id="dead",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaBehind",id="app",owner="billing"}', value: 1}
           - {labels: '{alertname="EnodiaCriticalCVEOverdue",id="app",owner="billing"}', value: 1}
           - {labels: '{alertname="EnodiaHighCVEOverdue",id="app",owner="billing"}', value: 1}
       - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})

@@ -130,3 +130,15 @@ func TestOpenRefusesWhatItWouldLose(t *testing.T) {
 		t.Error("expected an error for a missing directory")
 	}
 }
+
+func TestVersionOfATargetThatStoppedAnswering(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "state.json")
+	a := up(1)
+	a.Version, a.LatestInCycle, a.MatchedCycle = "10.3.26", "10.3.29", "10.3"
+	run(t, p, 1, a)
+	run(t, p, 2, down())
+	got := run(t, p, 3, down())
+	if got.Version != "10.3.26" || got.LatestInCycle != "10.3.29" || got.MatchedCycle != "10.3" {
+		t.Fatalf("got %q, %q, %q", got.Version, got.LatestInCycle, got.MatchedCycle)
+	}
+}

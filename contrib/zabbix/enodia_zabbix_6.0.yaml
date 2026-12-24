@@ -79,6 +79,11 @@ zabbix_export:
       delay: '0'
       lifetime: 1d
       description: Every target in enodia.yaml.
+      filter:
+        conditions:
+        - macro: '{#ID}'
+          value: '{$ENODIA.TARGET.MATCHES}'
+          formulaid: A
       item_prototypes:
       - uuid: 59049da7606645f78af37cb1c60558af
         name: '{#ID}: answered'
@@ -147,15 +152,17 @@ zabbix_export:
         history: 90d
         valuemap:
           name: Out of support
-        description: Whether the version on the target is past its end of life.
+        description: Whether the version on the target is past its end of life. Keeps its last value while the target does not answer.
         preprocessing:
         - type: PROMETHEUS_PATTERN
           parameters:
-          - enodia_lifecycle_status{id="{#ID}",status="eol"}
-          - value
-          - ''
-          error_handler: CUSTOM_VALUE
-          error_handler_params: '0'
+          - enodia_lifecycle_status{id="{#ID}",status!="unknown"}
+          - label
+          - status
+          error_handler: DISCARD_VALUE
+        - type: JAVASCRIPT
+          parameters:
+          - 'return value === "eol" ? 1 : 0;'
         - type: DISCARD_UNCHANGED_HEARTBEAT
           parameters:
           - 1h
@@ -164,6 +171,96 @@ zabbix_export:
         tags:
         - tag: component
           value: lifecycle
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      - uuid: 0cf521cbac2e4f0fa6749660b9c08da4
+        name: '{#ID}: version'
+        type: DEPENDENT
+        key: enodia.version[{#ID}]
+        delay: '0'
+        history: 90d
+        trends: '0'
+        value_type: CHAR
+        description: The version on the target. The history shows when it was updated.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_version_info{id="{#ID}"}
+          - label
+          - version
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1d
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: version
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      - uuid: 795cab613a634af6a4bb5ae4a42ace22
+        name: '{#ID}: latest in its branch'
+        type: DEPENDENT
+        key: enodia.latest[{#ID}]
+        delay: '0'
+        history: 90d
+        trends: '0'
+        value_type: CHAR
+        description: The latest release of the branch the target is on. Empty when enodia knows no releases of the product.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_version_info{id="{#ID}"}
+          - label
+          - latest
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1d
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: version
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      - uuid: fe130aef81474fc2a0264ebb64289288
+        name: '{#ID}: patch status'
+        type: DEPENDENT
+        key: enodia.patch[{#ID}]
+        delay: '0'
+        history: 90d
+        trends: '0'
+        value_type: CHAR
+        description: Says "behind" when the branch has a newer release. Keeps its last value while the target does not answer.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_patch_status{id="{#ID}",status!="unknown"}
+          - label
+          - status
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1d
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: version
         - tag: owner
           value: '{#OWNER}'
         - tag: target
@@ -191,11 +288,41 @@ zabbix_export:
       - uuid: 59bd6d1441c145218845d5603d07fefe
         expression: last(/Enodia by HTTP/enodia.eol[{#ID}])=1
         name: '{#ID}: {#PRODUCT} is out of support'
-        priority: AVERAGE
+        priority: HIGH
         description: The vendor no longer releases fixes for this version.
         tags:
         - tag: component
           value: lifecycle
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      - uuid: 16385b6067254977a5c0f7229cb25b39
+        expression: last(/Enodia by HTTP/enodia.patch[{#ID}])="behind" and count(/Enodia by HTTP/enodia.eol[{#ID}],#1,"eq","1")=0
+        name: '{#ID}: {#PRODUCT} is behind its branch'
+        event_name: '{#ID}: {#PRODUCT} {?last(/{HOST.HOST}/enodia.version[{#ID}])} is behind {?last(/{HOST.HOST}/enodia.latest[{#ID}])}'
+        priority: WARNING
+        description: The branch has a newer release.
+        tags:
+        - tag: component
+          value: version
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      - uuid: ee311ce778f74a20a043ebdc19f2f006
+        expression: last(/Enodia by HTTP/enodia.patch[{#ID}])="current" and count(/Enodia by HTTP/enodia.eol[{#ID}],#1,"eq","1")=0
+        name: '{#ID}: {#PRODUCT} is up to date in its branch'
+        event_name: '{#ID}: {#PRODUCT} {?last(/{HOST.HOST}/enodia.version[{#ID}])} is up to date'
+        priority: INFO
+        description: Not a problem, shown so that every known version has a line. Disable the trigger prototype to hide these.
+        tags:
+        - tag: component
+          value: version
         - tag: owner
           value: '{#OWNER}'
         - tag: target
@@ -225,6 +352,11 @@ zabbix_export:
       delay: '0'
       lifetime: 1d
       description: Critical CVEs in the packages of each host that an ordinary update fixes.
+      filter:
+        conditions:
+        - macro: '{#ID}'
+          value: '{$ENODIA.TARGET.MATCHES}'
+          formulaid: A
       item_prototypes:
       - uuid: 9c357c36d81e495d97bd6d3e1c953e4c
         name: '{#ID}: critical CVEs, fix available'
@@ -338,6 +470,11 @@ zabbix_export:
       delay: '0'
       lifetime: 1d
       description: High CVEs in the packages of each host that an ordinary update fixes.
+      filter:
+        conditions:
+        - macro: '{#ID}'
+          value: '{$ENODIA.TARGET.MATCHES}'
+          formulaid: A
       item_prototypes:
       - uuid: b090bc32cafc48f7ab008782471fa533
         name: '{#ID}: high CVEs, fix available'
@@ -451,7 +588,7 @@ zabbix_export:
       delay: '0'
       filter:
         evaltype: FORMULA
-        formula: A and (B or C or D)
+        formula: A and (B or C or D) and E
         conditions:
         - macro: '{#SEVERITY}'
           value: '{$ENODIA.CVE.SEVERITY.MATCHES}'
@@ -468,6 +605,9 @@ zabbix_export:
           value: ^(critical|high)$
           operator: NOT_MATCHES_REGEX
           formulaid: D
+        - macro: '{#ID}'
+          value: '{$ENODIA.TARGET.MATCHES}'
+          formulaid: E
       lifetime: 1d
       description: 'CVEs shown without alerts: a service''s own, whose count can include ones the distribution has already fixed by a backport, and package CVEs the other two rules leave out.'
       item_prototypes:
@@ -552,6 +692,9 @@ zabbix_export:
     - macro: '{$ENODIA.STALE}'
       value: 36h
       description: Report that no target has answered for this long. More than the collection interval.
+    - macro: '{$ENODIA.TARGET.MATCHES}'
+      value: CHANGE_IF_NEEDED
+      description: Which targets this host shows, a regular expression on their id in enodia.yaml. "^jira-main$" for one, ".*" for all. Nothing is shown until it is set.
     - macro: '{$ENODIA.URL}'
       value: http://localhost:8080/metrics
       description: Where the metrics are.

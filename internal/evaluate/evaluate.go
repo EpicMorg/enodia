@@ -172,6 +172,10 @@ type Assessment struct {
 	// says nothing about (see cve.Index.UncoveredPackages).
 	UncoveredPackages []cve.UncoveredPackage `json:"uncoveredPackages,omitempty"`
 
+	// Version is the version the target reported, normalized when it can be.
+	// Reports read it from the observation; only the metrics use it here.
+	Version string `json:"-"`
+
 	// The next three are for the metrics only: OpenCVEs is CVEs per
 	// distinct CVE, CVEScopes the scopes it was checked in, LastSuccess
 	// when the target last answered. With serve --state, a target that
@@ -214,6 +218,10 @@ func Evaluate(in Input, asOf time.Time, policy Policy) Assessment {
 	}
 	if in.Observation.OK() {
 		a.LastSuccess = in.Observation.CollectedAt
+		a.Version = in.Observation.Normalized
+		if a.Version == "" {
+			a.Version = in.Observation.Version
+		}
 	}
 
 	switch {

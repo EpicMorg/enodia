@@ -263,6 +263,7 @@ The metrics say which hosts are vulnerable: open them to your monitoring only.
 | Metric | Labels besides `id` | Value |
 |---|---|---|
 | `enodia_target_info` | `product`, `owner` | 1 |
+| `enodia_version_info` | `product`, `owner`, `version`, `latest`, `cycle` | 1; `latest` is the newest release of the branch (`cycle`) the target is on, both empty if unknown |
 | `enodia_patch_status`, `enodia_lifecycle_status`, `enodia_branch_status` | `status` | 1 for the current state |
 | `enodia_severity` | | 0 none, 1 info, 2 warn, 3 fail; CVEs don't affect it |
 | `enodia_eol_timestamp_seconds`, `enodia_support_end_timestamp_seconds` | | when support ends |
@@ -288,7 +289,7 @@ A target with no open CVEs has zeros. One enodia has no CVE data for has no
 `enodia_cves` at all, which is not the same as clean.
 
 `--state` names a file that remembers between runs when each CVE was first seen
-and what was open on a target when it last answered. Without it there is no
+and what was open on a target, and its version, when it last answered. Without it there is no
 `enodia_cve_oldest_seen_timestamp_seconds`, and a target that doesn't answer
 loses its `enodia_cves`, which looks like a fix. Dates start from the first run
 with the file. In a container, mount its directory, not the file itself: the
@@ -305,19 +306,30 @@ systems. Each carries the target's `owner`, to route it by.
 | …open for over 7 days | Disaster | critical |
 | high package CVEs with a fix available | Warning | warning |
 | …open for over 30 days | High | critical |
-| the version is out of support | Average | warning |
+| the version is out of support | High | critical |
+| the branch has a newer release | Warning | warning |
+| the version is the latest of its branch | Information | - |
 | a target hasn't answered for 2 days, or never has | Warning | warning |
 | nothing has answered for 36 hours, or there are no metrics for an hour | Warning | warning |
 
 `service` CVEs raise no alerts, for the reason above. The "over N days" ones
 need `--state`.
 
+Only one of the three version alerts shows per target. "Information" is not a
+problem: it gives every known version a line. To hide those, disable the
+trigger prototype.
+
 - **Zabbix:** import
   [`enodia_zabbix_7.0.yaml`](contrib/zabbix/enodia_zabbix_7.0.yaml) for 7.0 and
   later, 8.0 included, or
   [`enodia_zabbix_6.0.yaml`](contrib/zabbix/enodia_zabbix_6.0.yaml) for 6.0.
-  Link the template to one host and set `{$ENODIA.URL}` there: every target is
-  discovered on that host. The thresholds are macros too.
+  Link the template to a host and set two macros there: `{$ENODIA.URL}`, and
+  `{$ENODIA.TARGET.MATCHES}`, a regular expression on the ids from
+  `enodia.yaml` that says which targets the host shows:
+  - a server with everything that runs on it: `^(web01|web01-nginx|jira-main)$`;
+  - one host for the whole fleet: `.*`.
+
+  Until it is set, nothing is shown. The thresholds are macros too.
 - **Prometheus and Alertmanager:** add
   [`enodia.rules.yml`](contrib/prometheus/enodia.rules.yml) to `rule_files`.
 

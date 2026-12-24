@@ -145,3 +145,26 @@ func TestPrometheusCVEs(t *testing.T) {
 		t.Errorf("got %d oldest-seen series, want 1: none for zero counts or unknown dates", n)
 	}
 }
+
+func TestPrometheusVersionInfo(t *testing.T) {
+	var buf bytes.Buffer
+	if err := Prometheus(&buf, Report{Assessments: []evaluate.Assessment{
+		{ID: "jira", Product: "jira", Owner: "it", Version: "10.3.26", LatestInCycle: "10.3.29", MatchedCycle: "10.3"},
+		{ID: "own", Product: "generic", Version: "1.2"},
+		{ID: "never", Product: "redis", Reason: evaluate.ReasonProbeFailed},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	for _, want := range []string{
+		`enodia_version_info{id="jira",product="jira",owner="it",version="10.3.26",latest="10.3.29",cycle="10.3"} 1`,
+		`enodia_version_info{id="own",product="generic",owner="",version="1.2",latest="",cycle=""} 1`,
+	} {
+		if !strings.Contains(out, want+"\n") {
+			t.Errorf("missing %s", want)
+		}
+	}
+	if strings.Contains(out, `enodia_version_info{id="never"`) {
+		t.Error("a target without a known version has a series")
+	}
+}

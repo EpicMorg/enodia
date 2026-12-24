@@ -6,6 +6,25 @@ Notable changes to enodia, release by release. Tags follow this project's own
 change, not to sidestep a real version bump. Full reasoning behind any change
 below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
 
+## [Unreleased]
+
+## [2.4.0+0] — 2026-12-24
+
+### Added
+- `/metrics` has each target's version and the latest release of its branch,
+  `enodia_version_info`. With `--state`, a target that doesn't answer keeps its
+  last known one (D82).
+- Zabbix templates show both, and alert when a target is behind its branch;
+  the Prometheus rules do the latter too (D82).
+
+### Changed
+- Zabbix templates: a host shows only the targets named in the new macro
+  `{$ENODIA.TARGET.MATCHES}`, so a server can carry its own alerts. **After
+  updating the template, set it to `.*` on a host that showed them all.**
+- Alerts: a version out of support is now High in Zabbix (was Average) and
+  critical in Prometheus (was warning). In Zabbix the alert no longer closes
+  when the target stops answering.
+
 ## [2.3.2+0] — 2026-12-24
 
 CVE severities in `/metrics` are right on Ubuntu and the RHEL family.
