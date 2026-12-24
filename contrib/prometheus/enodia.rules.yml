@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Prometheus alerting rules for enodia's metrics. The same conditions as the
+# Zabbix template next to them; route on the "owner" label in Alertmanager.
+# Check after editing: promtool test rules enodia.rules.test.yml
+groups:
+  - name: enodia
+    rules:
+      - alert: EnodiaCriticalCVEOverdue
+        expr: time() - enodia_cve_oldest_seen_timestamp_seconds{scope="package",fix="available",severity="critical"} > 7 * 86400
+        labels: {severity: critical, cve_severity: critical}
+        annotations:
+          summary: "{{ $labels.id }}: critical CVEs not fixed in 7 days"
+          description: "The oldest has been open for {{ $value | humanizeDuration }}. Needs enodia to run with --state."
+
+      - alert: EnodiaCriticalCVE
+        expr: |
+          enodia_cves{scope="package",fix="available",severity="critical"} > 0
+          unless time() - enodia_cve_oldest_seen_timestamp_seconds > 7 * 86400
+        labels: {severity: critical, cve_severity: critical}
+        annotations:
+          summary: "{{ $labels.id }}: {{ $value }} critical CVEs with a fix available"
+          description: Update the packages listed in the enodia report.
+
+      - alert: EnodiaHighCVEOverdue
+        expr: time() - enodia_cve_oldest_seen_timestamp_seconds{scope="package",fix="available",severity="high"} > 30 * 86400
+        labels: {severity: critical, cve_severity: high}
+        annotations:
+          summary: "{{ $labels.id }}: high CVEs not fixed in 30 days"
+          description: "The oldest has been open for {{ $value | humanizeDuration }}. Needs enodia to run with --state."
+
+      - alert: EnodiaHighCVE
+        expr: |
+          enodia_cves{scope="package",fix="available",severity="high"} > 0
+          unless time() - enodia_cve_oldest_seen_timestamp_seconds > 30 * 86400
+        labels: {severity: warning, cve_severity: high}
+        annotations:
+          summary: "{{ $labels.id }}: {{ $value }} high CVEs with a fix available"
+          description: Update the packages listed in the enodia report.
+
+      - alert: EnodiaOutOfSupport
+        expr: enodia_lifecycle_status{status="eol"} * on (job, instance, id) group_left (owner, product) enodia_target_info
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.id }}: {{ $labels.product }} is out of support"
+          description: The vendor no longer releases fixes for this version.
+
+      # Either it stopped answering, or it never has. Silent while collection
+      # as a whole is stopped: EnodiaStale reports that once.
+      - alert: EnodiaTargetSilent
+        expr: |
+          (
+            time() - enodia_last_success_timestamp_seconds > 2 * 86400
+            or enodia_probe_success == 0 unless on (job, instance, id) enodia_last_success_timestamp_seconds
+          )
+          * on (job, instance, id) group_left (owner, product) enodia_target_info
+          unless on (job, instance) time() - max by (job, instance) (enodia_last_success_timestamp_seconds) > 36 * 3600
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.id }}: not answering enodia"
+          description: Its versions and CVEs are the last known ones.
+
+      - alert: EnodiaStale
+        expr: time() - max by (job, instance) (enodia_last_success_timestamp_seconds) > 36 * 3600
+        labels: {severity: warning}
+        annotations:
+          summary: "enodia: no target has answered for {{ $value | humanizeDuration }}"
+          description: Collection has probably stopped; check its cron job or enodia serve.
+
+      - alert: EnodiaNoMetrics
+        expr: absent(enodia_target_info)
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "enodia: no metrics"
+          description: Prometheus gets no enodia metrics from any job.

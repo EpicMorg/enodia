@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Run: promtool test rules enodia.rules.test.yml
+rule_files: [enodia.rules.yml]
+evaluation_interval: 1h
+tests:
+  # Time starts at 0, so "first seen" 0 is as old as eval_time. "app" is
+  # updated by day 32, "dead" has never answered, "web" is out of support.
+  - interval: 1h
+    input_series:
+      - {series: 'enodia_target_info{job="enodia",instance="e",id="app",product="debian",owner="billing"}', values: '1x900'}
+      - {series: 'enodia_target_info{job="enodia",instance="e",id="web",product="nginx",owner="platform"}', values: '1x900'}
+      - {series: 'enodia_target_info{job="enodia",instance="e",id="dead",product="redis",owner="platform"}', values: '1x900'}
+      - {series: 'enodia_probe_success{job="enodia",instance="e",id="app"}', values: '1x900'}
+      - {series: 'enodia_probe_success{job="enodia",instance="e",id="web"}', values: '1x900'}
+      - {series: 'enodia_probe_success{job="enodia",instance="e",id="dead"}', values: '0x900'}
+      - {series: 'enodia_last_success_timestamp_seconds{job="enodia",instance="e",id="app"}', values: '0+3600x900'}
+      - {series: 'enodia_last_success_timestamp_seconds{job="enodia",instance="e",id="web"}', values: '0+3600x900'}
+      - {series: 'enodia_lifecycle_status{job="enodia",instance="e",id="web",status="eol"}', values: '1x900'}
+      - {series: 'enodia_lifecycle_status{job="enodia",instance="e",id="app",status="active"}', values: '1x900'}
+      - {series: 'enodia_cves{job="enodia",instance="e",id="app",owner="billing",scope="package",fix="available",severity="critical"}', values: '7x767 0x130'}
+      - {series: 'enodia_cves{job="enodia",instance="e",id="app",owner="billing",scope="package",fix="available",severity="high"}', values: '34x767 0x130'}
+      - {series: 'enodia_cves{job="enodia",instance="e",id="web",owner="platform",scope="service",fix="unknown",severity="critical"}', values: '3x900'}
+      - {series: 'enodia_cve_oldest_seen_timestamp_seconds{job="enodia",instance="e",id="app",owner="billing",scope="package",fix="available",severity="critical"}', values: '0x767 _x130'}
+      - {series: 'enodia_cve_oldest_seen_timestamp_seconds{job="enodia",instance="e",id="app",owner="billing",scope="package",fix="available",severity="high"}', values: '0x767 _x130'}
+    promql_expr_test:
+      - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})
+        eval_time: 3d
+        exp_samples:
+          - {labels: '{alertname="EnodiaOutOfSupport",id="web",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaTargetSilent",id="dead",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaCriticalCVE",id="app",owner="billing"}', value: 1}
+          - {labels: '{alertname="EnodiaHighCVE",id="app",owner="billing"}', value: 1}
+      - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})
+        eval_time: 8d
+        exp_samples:
+          - {labels: '{alertname="EnodiaOutOfSupport",id="web",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaTargetSilent",id="dead",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaCriticalCVEOverdue",id="app",owner="billing"}', value: 1}
+          - {labels: '{alertname="EnodiaHighCVE",id="app",owner="billing"}', value: 1}
+      - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})
+        eval_time: 31d
+        exp_samples:
+          - {labels: '{alertname="EnodiaOutOfSupport",id="web",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaTargetSilent",id="dead",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaCriticalCVEOverdue",id="app",owner="billing"}', value: 1}
+          - {labels: '{alertname="EnodiaHighCVEOverdue",id="app",owner="billing"}', value: 1}
+      - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})
+        eval_time: 33d
+        exp_samples:
+          - {labels: '{alertname="EnodiaOutOfSupport",id="web",owner="platform"}', value: 1}
+          - {labels: '{alertname="EnodiaTargetSilent",id="dead",owner="platform"}', value: 1}
+
+  # Collection stops: one alert about it, not one per target.
+  - interval: 1h
+    input_series:
+      - {series: 'enodia_target_info{job="enodia",instance="e",id="app",product="debian",owner="billing"}', values: '1x100'}
+      - {series: 'enodia_probe_success{job="enodia",instance="e",id="app"}', values: '1x100'}
+      - {series: 'enodia_last_success_timestamp_seconds{job="enodia",instance="e",id="app"}', values: '0x100'}
+    promql_expr_test:
+      - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})
+        eval_time: 3d
+        exp_samples:
+          - {labels: '{alertname="EnodiaStale"}', value: 1}
+
+  # One target stops answering while another still does.
+  - interval: 1h
+    input_series:
+      - {series: 'enodia_target_info{job="enodia",instance="e",id="app",product="debian",owner="billing"}', values: '1x100'}
+      - {series: 'enodia_target_info{job="enodia",instance="e",id="web",product="nginx",owner="platform"}', values: '1x100'}
+      - {series: 'enodia_probe_success{job="enodia",instance="e",id="app"}', values: '0x100'}
+      - {series: 'enodia_last_success_timestamp_seconds{job="enodia",instance="e",id="app"}', values: '0x100'}
+      - {series: 'enodia_last_success_timestamp_seconds{job="enodia",instance="e",id="web"}', values: '0+3600x100'}
+    promql_expr_test:
+      - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})
+        eval_time: 3d
+        exp_samples:
+          - {labels: '{alertname="EnodiaTargetSilent",id="app",owner="billing"}', value: 1}
+
+  - interval: 1h
+    input_series: []
+    promql_expr_test:
+      - expr: count by (alertname, id, owner) (ALERTS{alertstate="firing"})
+        eval_time: 2h
+        exp_samples:
+          - {labels: '{alertname="EnodiaNoMetrics"}', value: 1}

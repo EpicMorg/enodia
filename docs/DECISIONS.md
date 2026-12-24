@@ -3583,3 +3583,27 @@ keeps the level of every CVE, not only those of mapped products.
 
 `export` has the flag so that a static site needs no `serve` next to it, which
 would collect from the whole fleet a second time.
+
+## D79 — Alerts ship as a Zabbix template and Prometheus rules, not a webhook
+
+**No webhook.** It would need its own memory of what was sent, retries and
+acknowledgement: a small monitoring system next to the real one, which
+already sends webhooks.
+
+**Two Zabbix files, not three.** Exports of one template from real 6.0, 7.0
+and 8.0 servers were compared. 7.0 and 8.0 differ only in how the file is
+written, and 8.0 imports the 7.0 one. 6.0 differs in one thing that matters:
+from 7.0 on, a target gone from enodia.yaml is disabled at once and kept for 7
+days, while 6.0 can only delete it, so there its problems stay for a day.
+
+**One Zabbix host holds every target.** The metrics are one page, read once;
+everything else is cut from it.
+
+**An overdue CVE replaces the plain alert rather than adding to it**, and a
+stopped collection is one alert, not one per target. This is why the 36 hours
+for "nothing answers" must stay below the 2 days for one target.
+
+**Tests.** The rules have promtool tests, run in CI. The template was checked
+by hand on all three versions with a fake metrics page: open, overdue and
+fixed CVEs, a removed target, one that never answered, stopped collection and
+a page that is gone.

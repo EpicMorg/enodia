@@ -30,11 +30,14 @@ below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
   answer (D78).
 - `owner` on a target, or in `defaults`: the team responsible, as a label in
   the metrics and a field in JSON (D78).
+- Ready-made alerts on the metrics: a Zabbix template (6.0, and 7.0 to 8.0)
+  and Prometheus rules for Alertmanager, in `contrib/` (D79).
 - README: which CVEs a service target finds and which a host target finds,
   why the two can disagree, and which to add.
 
 ### Changed
 
+- `golang.org/x/crypto` updated to 0.60.0.
 - `enodia_target_info` has a new `owner` label (D78).
 - The parsed BDU and NVD cache is rebuilt once after the upgrade, which makes
   the first run slower (D78).

@@ -1,0 +1,575 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+zabbix_export:
+  version: '7.0'
+  template_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Templates/Applications
+  templates:
+  - uuid: 33387f1f4415416398d955f9416bd88f
+    template: Enodia by HTTP
+    name: Enodia by HTTP
+    description: 'Versions, support and CVEs from enodia''s Prometheus metrics (enodia serve, or a file made by enodia export --format prometheus).
+
+
+      Link it to one host and set {$ENODIA.URL}. Every enodia target is discovered on that host; problems carry the target''s owner in the tag "owner".
+
+
+      https://github.com/EpicMorg/enodia'
+    groups:
+    - name: Templates/Applications
+    items:
+    - uuid: 10e9e63916184ef79a0d31d1e24d7be3
+      name: 'Enodia: metrics'
+      type: HTTP_AGENT
+      key: enodia.metrics
+      delay: '{$ENODIA.INTERVAL}'
+      history: '0'
+      trends: '0'
+      value_type: TEXT
+      description: 'The whole page, not stored: the other items are cut from it.'
+      timeout: 30s
+      url: '{$ENODIA.URL}'
+      tags:
+      - tag: component
+        value: raw
+    - uuid: 58db47334b6d4623b41c10102d584414
+      name: 'Enodia: newest answer'
+      type: DEPENDENT
+      key: enodia.last_success
+      delay: '0'
+      history: 90d
+      units: unixtime
+      triggers:
+      - uuid: 9a8c7912cb154f2d8ab9568fd435d6e3
+        expression: (now()-last(/Enodia by HTTP/enodia.last_success))>{$ENODIA.STALE}
+        name: 'Enodia: no target has answered lately'
+        opdata: Last answer {ITEM.LASTVALUE1}
+        priority: WARNING
+        description: 'Collection has probably stopped: check its cron job or enodia serve. The numbers shown are old.'
+        tags:
+        - tag: component
+          value: availability
+      - uuid: 66769d47e35c4e708faf602285b19c94
+        expression: nodata(/Enodia by HTTP/enodia.last_success,{$ENODIA.NODATA})=1
+        name: 'Enodia: no metrics'
+        priority: WARNING
+        description: '{$ENODIA.URL} does not answer, or what it returns has no enodia metrics.'
+        tags:
+        - tag: component
+          value: availability
+      description: When any target last answered. Stands still when collection stops.
+      preprocessing:
+      - type: PROMETHEUS_PATTERN
+        parameters:
+        - enodia_last_success_timestamp_seconds
+        - function
+        - max
+        error_handler: DISCARD_VALUE
+      master_item:
+        key: enodia.metrics
+      tags:
+      - tag: component
+        value: availability
+    discovery_rules:
+    - uuid: 94d1e519c14d484799ed3d109db40c22
+      name: Targets
+      type: DEPENDENT
+      key: enodia.targets.discovery
+      delay: '0'
+      lifetime: 7d
+      enabled_lifetime_type: DISABLE_IMMEDIATELY
+      description: Every target in enodia.yaml.
+      item_prototypes:
+      - uuid: 59049da7606645f78af37cb1c60558af
+        name: '{#ID}: answered'
+        type: DEPENDENT
+        key: enodia.probe[{#ID}]
+        delay: '0'
+        history: 90d
+        valuemap:
+          name: Answered
+        description: Whether the target answered the last collection. No data for a target enodia has no credentials for.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_probe_success{id="{#ID}"}
+          - value
+          - ''
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: availability
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      - uuid: a7453e16c007434f825f341e6214d15a
+        name: '{#ID}: last answered'
+        type: DEPENDENT
+        key: enodia.last_success[{#ID}]
+        delay: '0'
+        history: 90d
+        units: unixtime
+        description: When the target last answered.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_last_success_timestamp_seconds{id="{#ID}"}
+          - value
+          - ''
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: availability
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      - uuid: d96490144d2e4a638941e5557b4631bb
+        name: '{#ID}: out of support'
+        type: DEPENDENT
+        key: enodia.eol[{#ID}]
+        delay: '0'
+        history: 90d
+        valuemap:
+          name: Out of support
+        description: Whether the version on the target is past its end of life.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_lifecycle_status{id="{#ID}",status="eol"}
+          - value
+          - ''
+          error_handler: CUSTOM_VALUE
+          error_handler_params: '0'
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: lifecycle
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      trigger_prototypes:
+      - uuid: 9ac88dfe99a240db8bf55ffb27472c3a
+        expression: (now()-last(/Enodia by HTTP/enodia.last_success[{#ID}]))>{$ENODIA.SILENT} or max(/Enodia by HTTP/enodia.probe[{#ID}],{$ENODIA.SILENT})=0
+        name: '{#ID}: not answering enodia'
+        priority: WARNING
+        description: Its versions and CVEs are the last known ones. A target that has never answered is reported at once.
+        dependencies:
+        - name: 'Enodia: no target has answered lately'
+          expression: (now()-last(/Enodia by HTTP/enodia.last_success))>{$ENODIA.STALE}
+        tags:
+        - tag: component
+          value: availability
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      - uuid: 59bd6d1441c145218845d5603d07fefe
+        expression: last(/Enodia by HTTP/enodia.eol[{#ID}])=1
+        name: '{#ID}: {#PRODUCT} is out of support'
+        priority: AVERAGE
+        description: The vendor no longer releases fixes for this version.
+        tags:
+        - tag: component
+          value: lifecycle
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: product
+          value: '{#PRODUCT}'
+      master_item:
+        key: enodia.metrics
+      lld_macro_paths:
+      - lld_macro: '{#ID}'
+        path: $.labels['id']
+      - lld_macro: '{#PRODUCT}'
+        path: $.labels['product']
+      - lld_macro: '{#OWNER}'
+        path: $.labels['owner']
+      preprocessing:
+      - type: PROMETHEUS_TO_JSON
+        parameters:
+        - enodia_target_info
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 1h
+    - uuid: 1b25294bca7b4f96878b24f8791aa950
+      name: Critical package CVEs
+      type: DEPENDENT
+      key: enodia.cves.critical.discovery
+      delay: '0'
+      lifetime: 7d
+      enabled_lifetime_type: DISABLE_IMMEDIATELY
+      description: Critical CVEs in the packages of each host that an ordinary update fixes.
+      item_prototypes:
+      - uuid: 9c357c36d81e495d97bd6d3e1c953e4c
+        name: '{#ID}: critical CVEs, fix available'
+        type: DEPENDENT
+        key: enodia.cves.critical[{#ID}]
+        delay: '0'
+        history: 90d
+        description: Fixed by updating packages from the distribution.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_cves{id="{#ID}",scope="package",severity="critical",fix="available"}
+          - value
+          - ''
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: security
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: cve-severity
+          value: critical
+      - uuid: a149f0ada61343f1bd257189f9599827
+        name: '{#ID}: oldest critical CVE first seen'
+        type: DEPENDENT
+        key: enodia.cves.critical.oldest[{#ID}]
+        delay: '0'
+        history: 90d
+        units: unixtime
+        description: Needs enodia to run with --state. Keeps its last value once nothing is open.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_cve_oldest_seen_timestamp_seconds{id="{#ID}",scope="package",severity="critical",fix="available"}
+          - value
+          - ''
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: security
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: cve-severity
+          value: critical
+      trigger_prototypes:
+      - uuid: 39d662a1a26f4a21bb02b188fe7437b6
+        expression: last(/Enodia by HTTP/enodia.cves.critical[{#ID}])>={$ENODIA.CVE.CRITICAL.MIN} and (now()-last(/Enodia by HTTP/enodia.cves.critical.oldest[{#ID}]))>{$ENODIA.CVE.CRITICAL.OVERDUE}
+        name: '{#ID}: critical CVEs not fixed in {$ENODIA.CVE.CRITICAL.OVERDUE}'
+        opdata: '{ITEM.LASTVALUE1} open, the oldest since {ITEM.LASTVALUE2}'
+        priority: DISASTER
+        description: The oldest of them has been open longer than allowed.
+        tags:
+        - tag: component
+          value: security
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: cve-severity
+          value: critical
+      - uuid: 50585dadf976440a9739ac5ba110210c
+        expression: last(/Enodia by HTTP/enodia.cves.critical[{#ID}])>={$ENODIA.CVE.CRITICAL.MIN}
+        name: '{#ID}: critical CVEs with a fix available'
+        opdata: '{ITEM.LASTVALUE1} open'
+        priority: HIGH
+        description: Update the packages listed in the enodia report.
+        dependencies:
+        - name: '{#ID}: critical CVEs not fixed in {$ENODIA.CVE.CRITICAL.OVERDUE}'
+          expression: last(/Enodia by HTTP/enodia.cves.critical[{#ID}])>={$ENODIA.CVE.CRITICAL.MIN} and (now()-last(/Enodia by HTTP/enodia.cves.critical.oldest[{#ID}]))>{$ENODIA.CVE.CRITICAL.OVERDUE}
+        tags:
+        - tag: component
+          value: security
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: cve-severity
+          value: critical
+      master_item:
+        key: enodia.metrics
+      lld_macro_paths:
+      - lld_macro: '{#ID}'
+        path: $.labels['id']
+      - lld_macro: '{#OWNER}'
+        path: $.labels['owner']
+      preprocessing:
+      - type: PROMETHEUS_TO_JSON
+        parameters:
+        - enodia_cves{scope="package",severity="critical",fix="available"}
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 1h
+    - uuid: 32067360729d4dd7848ae4845a87e09c
+      name: High package CVEs
+      type: DEPENDENT
+      key: enodia.cves.high.discovery
+      delay: '0'
+      lifetime: 7d
+      enabled_lifetime_type: DISABLE_IMMEDIATELY
+      description: High CVEs in the packages of each host that an ordinary update fixes.
+      item_prototypes:
+      - uuid: b090bc32cafc48f7ab008782471fa533
+        name: '{#ID}: high CVEs, fix available'
+        type: DEPENDENT
+        key: enodia.cves.high[{#ID}]
+        delay: '0'
+        history: 90d
+        description: Fixed by updating packages from the distribution.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_cves{id="{#ID}",scope="package",severity="high",fix="available"}
+          - value
+          - ''
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: security
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: cve-severity
+          value: high
+      - uuid: 05d6337ff0e34129a5df8db0da35f179
+        name: '{#ID}: oldest high CVE first seen'
+        type: DEPENDENT
+        key: enodia.cves.high.oldest[{#ID}]
+        delay: '0'
+        history: 90d
+        units: unixtime
+        description: Needs enodia to run with --state. Keeps its last value once nothing is open.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_cve_oldest_seen_timestamp_seconds{id="{#ID}",scope="package",severity="high",fix="available"}
+          - value
+          - ''
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: security
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: cve-severity
+          value: high
+      trigger_prototypes:
+      - uuid: 43e3ed4ae72f43c2aeebc55382c1671b
+        expression: last(/Enodia by HTTP/enodia.cves.high[{#ID}])>={$ENODIA.CVE.HIGH.MIN} and (now()-last(/Enodia by HTTP/enodia.cves.high.oldest[{#ID}]))>{$ENODIA.CVE.HIGH.OVERDUE}
+        name: '{#ID}: high CVEs not fixed in {$ENODIA.CVE.HIGH.OVERDUE}'
+        opdata: '{ITEM.LASTVALUE1} open, the oldest since {ITEM.LASTVALUE2}'
+        priority: HIGH
+        description: The oldest of them has been open longer than allowed.
+        tags:
+        - tag: component
+          value: security
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: cve-severity
+          value: high
+      - uuid: 5beb9a9f51994b6596f28d49cd729371
+        expression: last(/Enodia by HTTP/enodia.cves.high[{#ID}])>={$ENODIA.CVE.HIGH.MIN}
+        name: '{#ID}: high CVEs with a fix available'
+        opdata: '{ITEM.LASTVALUE1} open'
+        priority: WARNING
+        description: Update the packages listed in the enodia report.
+        dependencies:
+        - name: '{#ID}: high CVEs not fixed in {$ENODIA.CVE.HIGH.OVERDUE}'
+          expression: last(/Enodia by HTTP/enodia.cves.high[{#ID}])>={$ENODIA.CVE.HIGH.MIN} and (now()-last(/Enodia by HTTP/enodia.cves.high.oldest[{#ID}]))>{$ENODIA.CVE.HIGH.OVERDUE}
+        tags:
+        - tag: component
+          value: security
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: cve-severity
+          value: high
+      master_item:
+        key: enodia.metrics
+      lld_macro_paths:
+      - lld_macro: '{#ID}'
+        path: $.labels['id']
+      - lld_macro: '{#OWNER}'
+        path: $.labels['owner']
+      preprocessing:
+      - type: PROMETHEUS_TO_JSON
+        parameters:
+        - enodia_cves{scope="package",severity="high",fix="available"}
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 1h
+    - uuid: 0420c4a8844e447cbc4412ef2b91c698
+      name: Other CVEs
+      type: DEPENDENT
+      key: enodia.cves.discovery
+      delay: '0'
+      filter:
+        evaltype: FORMULA
+        formula: A and (B or C or D)
+        conditions:
+        - macro: '{#SEVERITY}'
+          value: '{$ENODIA.CVE.SEVERITY.MATCHES}'
+          formulaid: A
+        - macro: '{#SCOPE}'
+          value: ^package$
+          operator: NOT_MATCHES_REGEX
+          formulaid: B
+        - macro: '{#FIX}'
+          value: ^available$
+          operator: NOT_MATCHES_REGEX
+          formulaid: C
+        - macro: '{#SEVERITY}'
+          value: ^(critical|high)$
+          operator: NOT_MATCHES_REGEX
+          formulaid: D
+      lifetime: 7d
+      enabled_lifetime_type: DISABLE_IMMEDIATELY
+      description: 'CVEs shown without alerts: a service''s own, whose count can include ones the distribution has already fixed by a backport, and package CVEs the other two rules leave out.'
+      item_prototypes:
+      - uuid: 9093f798136d40a3896a098d3edb8685
+        name: '{#ID}: {#SEVERITY} {#SCOPE} CVEs, fix {#FIX}'
+        type: DEPENDENT
+        key: enodia.cves[{#ID},{#SCOPE},{#SEVERITY},{#FIX}]
+        delay: '0'
+        history: 90d
+        description: Distinct open CVEs. For no alerts, see the discovery rule.
+        preprocessing:
+        - type: PROMETHEUS_PATTERN
+          parameters:
+          - enodia_cves{id="{#ID}",scope="{#SCOPE}",severity="{#SEVERITY}",fix="{#FIX}"}
+          - value
+          - ''
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - 1h
+        master_item:
+          key: enodia.metrics
+        tags:
+        - tag: component
+          value: security
+        - tag: owner
+          value: '{#OWNER}'
+        - tag: target
+          value: '{#ID}'
+        - tag: cve-severity
+          value: '{#SEVERITY}'
+      master_item:
+        key: enodia.metrics
+      lld_macro_paths:
+      - lld_macro: '{#ID}'
+        path: $.labels['id']
+      - lld_macro: '{#OWNER}'
+        path: $.labels['owner']
+      - lld_macro: '{#SCOPE}'
+        path: $.labels['scope']
+      - lld_macro: '{#SEVERITY}'
+        path: $.labels['severity']
+      - lld_macro: '{#FIX}'
+        path: $.labels['fix']
+      preprocessing:
+      - type: PROMETHEUS_TO_JSON
+        parameters:
+        - enodia_cves
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 1h
+    tags:
+    - tag: class
+      value: software
+    - tag: target
+      value: enodia
+    macros:
+    - macro: '{$ENODIA.CVE.CRITICAL.MIN}'
+      value: '1'
+      description: Report critical CVEs from this many on.
+    - macro: '{$ENODIA.CVE.CRITICAL.OVERDUE}'
+      value: 7d
+      description: Critical CVEs open longer than this are overdue.
+    - macro: '{$ENODIA.CVE.HIGH.MIN}'
+      value: '1'
+      description: Report high CVEs from this many on.
+    - macro: '{$ENODIA.CVE.HIGH.OVERDUE}'
+      value: 30d
+      description: High CVEs open longer than this are overdue.
+    - macro: '{$ENODIA.CVE.SEVERITY.MATCHES}'
+      value: ^(critical|high)$
+      description: Severities shown by the rule "Other CVEs"; ".*" for all.
+    - macro: '{$ENODIA.INTERVAL}'
+      value: 10m
+      description: How often to read the metrics.
+    - macro: '{$ENODIA.NODATA}'
+      value: 1h
+      description: Report missing metrics after this long.
+    - macro: '{$ENODIA.SILENT}'
+      value: 2d
+      description: Report a target that has not answered for this long.
+    - macro: '{$ENODIA.STALE}'
+      value: 36h
+      description: Report that no target has answered for this long. More than the collection interval.
+    - macro: '{$ENODIA.URL}'
+      value: http://localhost:8080/metrics
+      description: Where the metrics are.
+    valuemaps:
+    - uuid: b6d9f46597364868846f99a9138c7f1e
+      name: Answered
+      mappings:
+      - value: '0'
+        newvalue: 'No'
+      - value: '1'
+        newvalue: 'Yes'
+    - uuid: 80ec3f28b5b4455e88191d7f5a465538
+      name: Out of support
+      mappings:
+      - value: '0'
+        newvalue: 'No'
+      - value: '1'
+        newvalue: 'Yes'

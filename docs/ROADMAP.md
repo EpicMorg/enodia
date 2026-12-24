@@ -1348,10 +1348,6 @@ against the code before being written down here:
   the RHEL family (D74). Left: Astra Linux, RED OS and Alpine, once their
   repositories' origin values are read on real hosts.
 
-- Active notification. The data is there: `/metrics` has open CVEs by severity
-  and owner, and since when (D78). Left: a Zabbix template, example alert
-  rules for Alertmanager, and maybe a webhook for sites with neither.
-
 ## Later
 
 - CVE correlation via OSV.dev specifically — investigated twice,
@@ -1392,6 +1388,9 @@ against the code before being written down here:
 
 ## Deliberately not planned
 
+- Sending notifications from enodia itself, webhooks included. Zabbix and
+  Alertmanager do it from the metrics, with ready-made alerts in `contrib/`
+  (D78, D79).
 - Filtering service CVEs by host architecture. NVD and BDU almost never state
   one for the products enodia maps: 1 of 15,020 CVEs and 231 of 4,680 records
   (D77). Package matching keeps its architecture filter.

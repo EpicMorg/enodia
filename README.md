@@ -266,6 +266,36 @@ loses its `enodia_cves`, which looks like a fix. Dates start from the first run
 with the file. In a container, mount its directory, not the file itself: the
 file is replaced on every run.
 
+### Alerts
+
+`contrib/` has ready-made alerts on these metrics, the same set for both
+systems. Each carries the target's `owner`, to route it by.
+
+| Condition | Zabbix | Prometheus |
+|---|---|---|
+| critical package CVEs with a fix available | High | critical |
+| …open for over 7 days | Disaster | critical |
+| high package CVEs with a fix available | Warning | warning |
+| …open for over 30 days | High | critical |
+| the version is out of support | Average | warning |
+| a target hasn't answered for 2 days, or never has | Warning | warning |
+| nothing has answered for 36 hours, or there are no metrics for an hour | Warning | warning |
+
+`service` CVEs raise no alerts, for the reason above. The "over N days" ones
+need `--state`.
+
+- **Zabbix:** import
+  [`enodia_zabbix_7.0.yaml`](contrib/zabbix/enodia_zabbix_7.0.yaml) for 7.0 and
+  later, 8.0 included, or
+  [`enodia_zabbix_6.0.yaml`](contrib/zabbix/enodia_zabbix_6.0.yaml) for 6.0.
+  Link the template to one host and set `{$ENODIA.URL}` there: every target is
+  discovered on that host. The thresholds are macros too.
+- **Prometheus and Alertmanager:** add
+  [`enodia.rules.yml`](contrib/prometheus/enodia.rules.yml) to `rule_files`.
+
+If you collect less often than daily, raise the 36 hours and the 2 days, keeping
+the second one larger.
+
 ## History
 
 Save each collection under its own date, and `history` reads the directory
