@@ -17,10 +17,12 @@ below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
 - Ubuntu findings say when the fix is published only for Ubuntu Pro, and
   which version is available without it, if any: in the HTML report, and in
   JSON as `Subscription` and `FreeFixedVersion` (D75).
+- README: which CVEs a service target finds and which a host target finds,
+  why the two can disagree, and which to add.
 
 ### Changed
 
-- Such packages are no longer compared against the distribution's security
+- Third-party packages are no longer compared against the distribution's security
   data, which doesn't describe them. A package whose origin the host can't
   tell is still matched as before (D74).
 

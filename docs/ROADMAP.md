@@ -1368,13 +1368,6 @@ against the code before being written down here:
   goes vulnerable, carrying the CVSS, the date first seen, and an escalation as
   a fix goes overdue. A Zabbix-shaped integration is the likely form.
 
-- Document the service/package axis split as guidance, not just behaviour. The
-  two axes are deliberately not reconciled: the service axis reads the upstream
-  banner version and will flag CVEs a distribution has already backport-patched
-  (a false positive the project prefers over a miss), while the package axis is
-  authoritative for distribution-packaged software. This stance is settled; it
-  should be written up so operators configure both target kinds knowingly.
-
 ## Later
 
 - CVE correlation via OSV.dev specifically — investigated twice,

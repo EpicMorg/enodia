@@ -385,6 +385,62 @@ cve:
     path: /var/lib/enodia/cve/nginx.html       # https://nginx.org/en/security_advisories.html
 ```
 
+### Service targets and host targets
+
+CVEs are matched in two separate ways, depending on the target:
+
+| | Service target (`nginx`, `ssh`, `postgresql`, ...) | Host target (`debian`, `ubuntu`, `rocky-linux`, ...) |
+|---|---|---|
+| Version it uses | what the running service reports | installed packages, over SSH |
+| Compared with | BDU, NVD, the vendor's own advisories | the distribution's own security data |
+| Distribution backports | not seen: a patched package can still be flagged | seen |
+| CVEs the distribution hasn't fixed yet | shown | left out |
+| Third-party packages, containers, manual installs | checked, if enodia has CVE data for the product | not checked (exceptions under "Sources") |
+
+**Backports cause most of the disagreements.** Distributions fix a CVE
+without changing the upstream version. Ubuntu 24.04 ships OpenSSH 9.6p1 and
+fixed CVE-2024-6387 in package `1:9.6p1-3ubuntu13.3`. The service still
+reports 9.6p1, and NVD lists everything from 8.6 up to 9.8 as vulnerable. On
+a host with all updates (`1:9.6p1-3ubuntu13.20`), matched against those two
+sources:
+
+```console
+ID         PRODUCT  ...  CVES
+web01-ssh  ssh      ...  1
+web01      ubuntu   ...  -
+```
+
+Both rows are correct about what they compare. enodia doesn't cancel one with
+the other: hiding a real CVE is worse than showing one that needs a second
+look.
+
+**Which target to add:**
+
+- **Software from the distribution's own packages:** the host target. It is
+  the one to trust for CVEs. A service target is still useful for lifecycle
+  and version, but check its CVEs against the host's findings.
+- **Software from the vendor's repository** (nginx.org, PGDG, Remi), **a
+  container, an archive or an appliance:** a service target. The
+  distribution's data says nothing about it.
+- **A server with both:** add both, under different ids.
+
+```yaml
+targets:
+  - id: web01             # the system and everything installed from Debian
+    product: debian
+    address: web01.example.com
+    credentials: web01-ssh
+
+  - id: web01-nginx       # nginx installed from nginx.org
+    product: nginx
+    address: https://web01.example.com
+```
+
+When the two disagree about a distribution package, look the CVE up on the
+distribution's tracker. "Fixed" at or below the installed version means the
+service finding is a backport. "Vulnerable" means there is no fix yet, which
+the host target doesn't report.
+
 ### Updating the databases
 
 ```sh
@@ -484,6 +540,8 @@ in its security data. On `debian`, `ubuntu`, `linuxmint`, `rhel`,
 `rocky-linux`, `almalinux` and `oracle-linux` targets they are left out of the
 matching and shown as "N not covered" next to the CVE count. Add a target for
 the service itself (e.g. `nginx`) to have those checked.
+A package whose origin the host can't tell, and any package on `astra-linux`,
+`redos` and `alpine-linux`, is still matched by name.
 
 Rocky's own OVAL file is refused: it is far from complete, so Rocky hosts
 are matched against Red Hat's. Parsed OVAL is cached like BDU and NVD.
