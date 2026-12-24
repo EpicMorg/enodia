@@ -1341,6 +1341,62 @@ Everything found running 2.0 against a real ~600-target fleet is done
   `<h1>404 Not Found</h1>`, nothing to read — `not_supported` stays right
   there. Still unchecked against `server_tokens on` with a rewritten header
 
+Raised in the 2026-10-30 Habr discussion (article 1101784); each confirmed
+against the code before being written down here:
+
+- A "not covered by feed" status for packages, plus package provenance. The
+  OVAL/tracker matching reduces every definition to "source/binary package NAME
+  older than FIXED" (D42, D43), so a package no feed names — anything from EPEL,
+  remi or a vendor repo like nginx.org — produces no finding at all,
+  indistinguishable from "clean". And a third-party package that happens to
+  share a distribution package's name is compared against the distribution's
+  feed as if it were the distribution's (D43, the signature-blind note). Two
+  fixes: mark packages absent from the applicable feed as "not covered" rather
+  than silently clean, and read where each package came from (apt
+  `Origin`/`Component`, rpm `vendor`/`packager`) so a third-party package is not
+  judged against a feed that never described it. The nginx.org case is concrete:
+  a `nginx` source package `1.26.2-1~bookworm` reads as newer than Debian's
+  fixed `1.22.x`, so the package axis stays silent (a false negative); today
+  only a separately-configured `nginx` service target catches it, via
+  nginx.org/NVD/BDU upstream advisories.
+
+- Flag Ubuntu ESM fixes as Pro-only. Confirmed against the real
+  `com.ubuntu.noble.usn.oval.xml` (1061 ESM references): ESM USNs carry `+esm`
+  fixed versions behind a single package-version criterion, with no gate on
+  whether `esm-apps`/Pro is enabled, so `internal/cve/oval.go` reads the `+esm`
+  version out of the state evr like any other fix and a host without Ubuntu Pro
+  is reported vulnerable with a fix it cannot install. The verdict is correct
+  (the package really is unpatched), but the finding should say the fix needs
+  Ubuntu Pro — detect the `+esm` version suffix and label it, or at least
+  document it.
+
+- Architecture-scoped CVEs on the service axis. Package-level OVAL already
+  respects architecture (Oracle's x86_64/aarch64 branches: `internal/cve/oval.go`
+  `Arch`, filtered in `internal/cve/packages.go`), but the product-level NVD/BDU
+  match reads only CPE vendor/product (`cpeName` — the CPE `target_hw` field is
+  not parsed) and BDU vendor/name, so a CVE a source tags for one architecture
+  only matches a service on any host. BDU in particular mislabels some as a
+  single arch when the bug is cross-platform, and the reverse, so this is a
+  filter to offer (read CPE `target_hw` against the host arch already collected
+  over SSH), not to apply blindly on a source whose arch tag is itself
+  unreliable.
+
+- Downgrade-aware drift. Admins roll a package or service back when a new
+  version misbehaves; the drift/diff view should read a version moving backwards
+  as a rollback, not only forward upgrades.
+
+- Active notification, Zabbix-style. Beyond the live Prometheus exporter
+  (→ Grafana) that exists today, push an alert to the service owner when a host
+  goes vulnerable, carrying the CVSS, the date first seen, and an escalation as
+  a fix goes overdue. A Zabbix-shaped integration is the likely form.
+
+- Document the service/package axis split as guidance, not just behaviour. The
+  two axes are deliberately not reconciled: the service axis reads the upstream
+  banner version and will flag CVEs a distribution has already backport-patched
+  (a false positive the project prefers over a miss), while the package axis is
+  authoritative for distribution-packaged software. This stance is settled; it
+  should be written up so operators configure both target kinds knowingly.
+
 ## Later
 
 - CVE correlation via OSV.dev specifically — investigated twice,
