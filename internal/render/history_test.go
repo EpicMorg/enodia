@@ -127,3 +127,22 @@ func TestHistoryJSONUsesCamelCaseFields(t *testing.T) {
 		}
 	}
 }
+
+func TestChangeCell(t *testing.T) {
+	back := PackageRollback{Package: "openssl", From: "2", To: "1"}
+	for _, tc := range []struct {
+		p    TimelinePoint
+		want string
+	}{
+		{TimelinePoint{}, "-"},
+		{TimelinePoint{Change: ChangeUpgrade, PreviousVersion: "1"}, "upgrade"},
+		{TimelinePoint{Change: ChangeRollback, PreviousVersion: "2"}, "rollback from 2"},
+		{TimelinePoint{Change: ChangeUpgrade, PackageRollbacks: []PackageRollback{back}}, "upgrade; packages rolled back: openssl 2 -> 1"},
+		{TimelinePoint{PackageRollbacks: []PackageRollback{back, back, back, back, back}},
+			"packages rolled back: openssl 2 -> 1, openssl 2 -> 1, openssl 2 -> 1, +2 more"},
+	} {
+		if got := changeCell(tc.p); got != tc.want {
+			t.Errorf("got %q, want %q", got, tc.want)
+		}
+	}
+}

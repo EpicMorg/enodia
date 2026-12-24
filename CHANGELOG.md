@@ -17,6 +17,10 @@ below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
 - Ubuntu findings say when the fix is published only for Ubuntu Pro, and
   which version is available without it, if any: in the HTML report, and in
   JSON as `Subscription` and `FreeFixedVersion` (D75).
+- `enodia history` has a CHANGE column: `upgrade`, `rollback from <version>`,
+  or `changed from <version>` when the order can't be told. It also names
+  packages that went back to an older version on a host. In JSON: `change`,
+  `previousVersion`, `packageRollbacks` (D76).
 - README: which CVEs a service target finds and which a host target finds,
   why the two can disagree, and which to add.
 

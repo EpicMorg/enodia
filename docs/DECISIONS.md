@@ -3489,3 +3489,30 @@ without it. When an ordinary update is the newest, nothing is marked.
 **Known limit:** the probe doesn't read whether the host is attached to Pro,
 so the mark appears on attached hosts too.
 
+## D76 — Rollbacks are shown by `history`, not by the drift view
+
+**The drift view can't see one.** It compares one inventory with the
+vendor's latest release, so a rolled-back target only looks "behind". A
+rollback needs two snapshots, which is what `history` reads.
+
+**Each point is compared with the target's last known version.** Failed
+probes in between are skipped, since a service is often down around the very
+moment it is rolled back. A target whose product changed under the same id
+starts over. The severity is not touched: a rollback is a fact about the
+past, not a state to fix (D6, D7).
+
+**Only a certain rollback is called one.** These are `changed` instead:
+- a git commit as the version (posthog, D59);
+- another program behind the same probe (OpenSSH, then Dropbear);
+- the same numbers with a different suffix (9.6p1, 9.6p2);
+- a less precise reading of the same release (13.6, then 13), which is what
+  an unreadable `/etc/debian_version` gives.
+
+**Packages use their package manager's own order** (dpkg, rpm, apk), and only
+rollbacks are listed: upgrades are the normal state and run to hundreds.
+Debian's `linux` is the running kernel, as in D42. When the OS release itself
+went back, its packages are not listed one by one.
+
+**Known limit:** a rollback that happened and was undone between two
+snapshots leaves no trace.
+

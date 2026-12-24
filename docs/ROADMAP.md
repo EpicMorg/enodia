@@ -1359,10 +1359,6 @@ against the code before being written down here:
   over SSH), not to apply blindly on a source whose arch tag is itself
   unreliable.
 
-- Downgrade-aware drift. Admins roll a package or service back when a new
-  version misbehaves; the drift/diff view should read a version moving backwards
-  as a rollback, not only forward upgrades.
-
 - Active notification, Zabbix-style. Beyond the live Prometheus exporter
   (→ Grafana) that exists today, push an alert to the service owner when a host
   goes vulnerable, carrying the CVSS, the date first seen, and an escalation as

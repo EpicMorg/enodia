@@ -83,6 +83,7 @@ func loadOne(path string) (*inventory.File, error) {
 func Build(ctx context.Context, files []*inventory.File, res *resolver.Resolver, policy evaluate.Policy) []render.Timeline {
 	byID := make(map[string]*render.Timeline)
 	var order []string
+	changes := newTracker()
 
 	for _, f := range files {
 		asOf := f.Header.CollectedAt
@@ -111,13 +112,9 @@ func Build(ctx context.Context, files []*inventory.File, res *resolver.Resolver,
 				ResolveErr:  resolveErr,
 			}, asOf, policy)
 
-			version := o.Normalized
-			if version == "" {
-				version = o.Version
-			}
-			tl.Points = append(tl.Points, render.TimelinePoint{
-				AsOf: asOf, Version: version, Assessment: a,
-			})
+			point := render.TimelinePoint{AsOf: asOf, Version: shownVersion(o), Assessment: a}
+			changes.compare(&point, o)
+			tl.Points = append(tl.Points, point)
 		}
 	}
 

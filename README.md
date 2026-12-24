@@ -216,6 +216,30 @@ jira     10.3.2     ok           2      jira-1, jira-2
 carry every observation and assessment; views only shape the table and the
 HTML report (see "Reporting").
 
+## History
+
+Save each collection under its own date, and `history` reads the directory
+back as a timeline per target:
+
+```console
+$ enodia collect -o "inventories/$(date +%F).jsonl"   # daily, from cron
+$ enodia history --dir inventories
+ID         DATE        VERSION  PATCH    LIFECYCLE  BRANCH     SEVERITY  CHANGE
+jira-main  2026-12-01  10.3.24  behind   active     newer_lts  warn      -
+jira-main  2026-12-02  10.3.25  behind   active     newer_lts  warn      upgrade
+jira-main  2026-12-03  -        unknown  unknown    unknown    warn      -
+jira-main  2026-12-04  10.3.24  behind   active     newer_lts  warn      rollback from 10.3.25
+web01      2026-12-01  13.6     behind   active     latest     warn      -
+web01      2026-12-02  13.6     behind   active     latest     warn      -
+web01      2026-12-03  13.6     behind   active     latest     warn      -
+web01      2026-12-04  13.6     behind   active     latest     warn      packages rolled back: openssl 3.5.7-1~deb13u3 -> 3.5.7-1~deb13u2
+```
+
+`CHANGE` compares each version with the last one known, skipping snapshots
+where the probe failed, and also names packages that went back on a host. When
+enodia can't tell which version is newer, it says `changed`. `--format json`
+has the same data in full.
+
 ## Installation
 
 Each [release](https://github.com/EpicMorg/enodia/releases/latest) carries a
