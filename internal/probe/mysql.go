@@ -216,10 +216,12 @@ func completeMySQLHandshake(conn net.Conn, greetSeq byte) {
 
 // writeMySQLPacket frames payload as one MySQL protocol packet and writes it.
 func writeMySQLPacket(w io.Writer, seq byte, payload []byte) error {
+	if len(payload) >= 1<<24 { // the length field is three bytes
+		return fmt.Errorf("mysql packet of %d bytes is too long", len(payload))
+	}
 	buf := make([]byte, 4+len(payload))
-	buf[0] = byte(len(payload))
-	buf[1] = byte(len(payload) >> 8)
-	buf[2] = byte(len(payload) >> 16)
+	// Little-endian length in the first three bytes; the fourth is seq.
+	binary.LittleEndian.PutUint32(buf, uint32(len(payload))) //nolint:gosec // bounded just above
 	buf[3] = seq
 	copy(buf[4:], payload)
 	_, err := w.Write(buf)

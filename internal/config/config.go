@@ -6,6 +6,7 @@ package config
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -332,7 +333,7 @@ func decodeInterpolated(raw []byte, path string, out any) error {
 	}
 	dec := yaml.NewDecoder(bytes.NewReader(interpolated))
 	dec.KnownFields(true)
-	if err := dec.Decode(out); err != nil && err != io.EOF {
+	if err := dec.Decode(out); err != nil && !errors.Is(err, io.EOF) {
 		return fmt.Errorf("parsing %s: %w", path, err)
 	}
 	return nil
