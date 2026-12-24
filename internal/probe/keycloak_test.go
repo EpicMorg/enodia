@@ -114,3 +114,76 @@ func TestKeycloakProbeMeta(t *testing.T) {
 		t.Fatalf("got resolver %+v, want endoflife/keycloak", m.DefaultResolver)
 	}
 }
+
+// The two requests were checked against live containers from 20.0 to 26.8.
+func TestKeycloakProbeClientCredentials(t *testing.T) {
+	fixture := loadKeycloakFixture(t)
+	requests, tokenPath := 0, ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		switch r.URL.Path {
+		case "/realms/master/protocol/openid-connect/token", "/realms/monitoring/protocol/openid-connect/token":
+			tokenPath = r.URL.Path
+			if r.Method != http.MethodPost || r.Header.Get("Authorization") != "" {
+				t.Errorf("got %s with Authorization %q", r.Method, r.Header.Get("Authorization"))
+			}
+			if r.PostFormValue("grant_type") != "client_credentials" || r.PostFormValue("client_id") != "enodia" {
+				t.Errorf("got form %v", r.PostForm)
+			}
+			if r.PostFormValue("client_secret") != "s&cret" {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			_, _ = w.Write([]byte(`{"access_token":"fresh","expires_in":60}`))
+		case "/admin/serverinfo":
+			if got := r.Header.Get("Authorization"); got != "Bearer fresh" {
+				t.Errorf("got Authorization %q", got)
+			}
+			_, _ = w.Write(fixture)
+		default:
+			t.Errorf("unexpected path %q", r.URL.Path)
+		}
+	}))
+	defer srv.Close()
+
+	tgt := target(srv.URL, "keycloak")
+	tgt.Creds = Credentials{Kind: AuthClientCredentials, ClientID: "enodia", ClientSecret: "s&cret"}
+
+	if _, err := (keycloakProbe{}).Probe(context.Background(), tgt); !errors.Is(err, ErrInsecure) || requests != 0 {
+		t.Fatalf("plain HTTP without consent: got %v after %d requests, want ErrInsecure and none sent", err, requests)
+	}
+
+	tgt.AllowInsecureTransport = true
+	obs, err := keycloakProbe{}.Probe(context.Background(), tgt)
+	if err != nil || obs.Version != "26.7.3" {
+		t.Fatalf("got version %q, err %v", obs.Version, err)
+	}
+
+	if tokenPath != "/realms/master/protocol/openid-connect/token" {
+		t.Fatalf("default realm: token came from %s", tokenPath)
+	}
+
+	tgt.Creds.Realm = "monitoring"
+	if _, err := (keycloakProbe{}).Probe(context.Background(), tgt); err != nil || tokenPath != "/realms/monitoring/protocol/openid-connect/token" {
+		t.Fatalf("own realm: token came from %s, err %v", tokenPath, err)
+	}
+
+	tgt.Creds.ClientSecret = "wrong"
+	if _, err := (keycloakProbe{}).Probe(context.Background(), tgt); !errors.Is(err, ErrAuth) {
+		t.Fatalf("wrong secret: got %v, want ErrAuth", err)
+	}
+}
+
+func TestKeycloakProbeTokenReplyWithoutToken(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer srv.Close()
+
+	tgt := target(srv.URL, "keycloak")
+	tgt.Creds = Credentials{Kind: AuthClientCredentials, ClientID: "enodia", ClientSecret: "s"}
+	tgt.AllowInsecureTransport = true
+	if _, err := (keycloakProbe{}).Probe(context.Background(), tgt); !errors.Is(err, ErrUnparseable) {
+		t.Fatalf("got %v, want ErrUnparseable", err)
+	}
+}

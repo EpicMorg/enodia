@@ -4,6 +4,7 @@ package config
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -378,5 +379,32 @@ targets:
 
 	if _, err := c.Build(nil); err != nil {
 		t.Fatalf("Build: %v", err)
+	}
+}
+
+func TestCredentialsClientCredentials(t *testing.T) {
+	const cfg = `
+schemaVersion: 1
+credentials:
+  kc:
+    kind: client-credentials
+    client_id: enodia
+%s
+targets:
+  - id: sso
+    product: keycloak
+    address: https://sso.example.com
+    credentials: kc
+`
+	targets, err := loadConfig(t, t.TempDir(), fmt.Sprintf(cfg, "    client_secret: s\n    realm: monitoring")).Build(nil)
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	got := targets[0].Creds
+	if got.Kind != probe.AuthClientCredentials || got.ClientID != "enodia" || got.ClientSecret != "s" || got.Realm != "monitoring" || got.IsZero() {
+		t.Fatalf("got kind %q, id %q, zero %v", got.Kind, got.ClientID, got.IsZero())
+	}
+	if _, err := loadConfig(t, t.TempDir(), fmt.Sprintf(cfg, "")).Build(nil); err == nil {
+		t.Fatal("expected an error without client_secret")
 	}
 }

@@ -89,6 +89,9 @@ func resolveCredential(name string, store map[string]CredentialSpec) (probe.Cred
 	if err != nil {
 		return probe.Credentials{}, fmt.Errorf("credential %q: %w", name, err)
 	}
+	if kind == probe.AuthClientCredentials && (spec.ClientID == "" || spec.ClientSecret == "") {
+		return probe.Credentials{}, fmt.Errorf("credential %q: kind %s needs client_id and client_secret", name, kind)
+	}
 	return probe.Credentials{
 		Kind:           kind,
 		Value:          spec.Value,
@@ -97,12 +100,16 @@ func resolveCredential(name string, store map[string]CredentialSpec) (probe.Cred
 		Password:       spec.Password,
 		PrivateKeyFile: spec.PrivateKeyFile,
 		Passphrase:     spec.Passphrase,
+		ClientID:       spec.ClientID,
+		ClientSecret:   spec.ClientSecret,
+		Realm:          spec.Realm,
 	}, nil
 }
 
 func parseAuthKind(s string) (probe.AuthKind, error) {
 	switch probe.AuthKind(s) {
-	case probe.AuthNone, probe.AuthBearer, probe.AuthTokenHeader, probe.AuthBasic, probe.AuthPassword, probe.AuthSSHKey:
+	case probe.AuthNone, probe.AuthBearer, probe.AuthTokenHeader, probe.AuthBasic, probe.AuthPassword, probe.AuthSSHKey,
+		probe.AuthClientCredentials:
 		return probe.AuthKind(s), nil
 	case "":
 		return probe.AuthNone, nil

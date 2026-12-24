@@ -3607,3 +3607,34 @@ for "nothing answers" must stay below the 2 days for one target.
 by hand on all three versions with a fake metrics page: open, overdue and
 fixed CVEs, a removed target, one that never answered, stopped collection and
 a page that is gone.
+
+## D80 — Keycloak: enodia gets its own access token
+
+**A token in the config was the wrong thing to ask for.** Keycloak shows its
+version only to an admin token, and those expire: a real one died after two
+weeks and the target has answered 401 since. `kind: client-credentials`
+stores a client id and secret, and the probe exchanges them on every run.
+`bearer` still works.
+
+**Its own kind, not `basic`.** A user and password for the admin console look
+the same as a client id and secret but need a different grant, so guessing
+would send one as the other.
+
+**An empty realm of its own is the recommended setup, and the realm is
+configurable because one line of releases can't use it.** enodia was run
+against live containers of 20.0, 22.0, 24.0, 25.0 and every minor from 26.0 to
+26.8:
+
+| Client | Works on | Version missing on |
+|---|---|---|
+| empty realm, `manage-realm` | all others | 26.4 (six patches, 26.4.0 to 26.4.7) |
+| `master`, `query-realms` | up to 26.6 | 26.7, 26.8 |
+| `master`, `manage-realm` | all | none |
+
+The last row is the only one without a gap, and is not recommended: it can
+change the master realm. On 26.8 a token from the empty realm was refused both
+reading and changing `master`.
+
+26.8 also rejects a token without the `kc-admin-api` client scope (401, even
+with the `admin` role). A role that is too weak gets a 200 without
+`systemInfo`, so a reply without a version now hints at the role.

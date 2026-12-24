@@ -6,6 +6,16 @@ Notable changes to enodia, release by release. Tags follow this project's own
 change, not to sidestep a real version bump. Full reasoning behind any change
 below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
 
+## [2.3.1+0] — 2026-12-24
+
+Keycloak targets keep working without anyone renewing a token by hand.
+
+### Added
+- Keycloak: `kind: client-credentials` takes a client id and secret and gets a
+  fresh access token on every run, so the version no longer disappears when a
+  token kept in the config expires. The README has the client setup, checked on
+  Keycloak 20 to 26.8 (D80).
+
 ## [2.3.0+0] — 2026-12-24
 
 CVEs reach your monitoring: `/metrics` counts them by severity and owner and
