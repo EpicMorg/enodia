@@ -30,6 +30,14 @@ func Prometheus(w io.Writer, r Report) error {
 		ew.printf("enodia_target_info{id=%s,product=%s,owner=%s} 1\n", label(a.ID), label(a.Product), label(a.Owner))
 	}
 
+	metricHeader(ew, "enodia_version_info", "The target's version and the latest release of its branch, empty if unknown.")
+	for _, a := range r.Assessments {
+		if a.Version != "" {
+			ew.printf("enodia_version_info{id=%s,product=%s,owner=%s,version=%s,latest=%s,cycle=%s} 1\n",
+				label(a.ID), label(a.Product), label(a.Owner), label(a.Version), label(a.LatestInCycle), label(a.MatchedCycle))
+		}
+	}
+
 	metricHeader(ew, "enodia_patch_status", "Patch axis (D6); 1 marks the target's current state.")
 	for _, a := range r.Assessments {
 		ew.printf("enodia_patch_status{id=%s,status=%s} 1\n", label(a.ID), label(string(a.Patch)))

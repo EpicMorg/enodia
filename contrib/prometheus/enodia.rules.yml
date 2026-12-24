@@ -40,10 +40,20 @@ groups:
 
       - alert: EnodiaOutOfSupport
         expr: enodia_lifecycle_status{status="eol"} * on (job, instance, id) group_left (owner, product) enodia_target_info
-        labels: {severity: warning}
+        labels: {severity: critical}
         annotations:
           summary: "{{ $labels.id }}: {{ $labels.product }} is out of support"
           description: The vendor no longer releases fixes for this version.
+
+      - alert: EnodiaBehind
+        expr: |
+          enodia_version_info
+          and on (job, instance, id) enodia_patch_status{status="behind"}
+          unless on (job, instance, id) enodia_lifecycle_status{status="eol"}
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.id }}: {{ $labels.product }} {{ $labels.version }} is behind {{ $labels.latest }}"
+          description: The branch has a newer release.
 
       # Either it stopped answering, or it never has. Silent while collection
       # as a whole is stopped: EnodiaStale reports that once.

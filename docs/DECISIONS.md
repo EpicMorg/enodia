@@ -3656,3 +3656,38 @@ distribution's own judgement, which knows how the package is built and used.
 
 The package's severity in the reports is still the notice's: there it
 describes the update, not one CVE.
+
+## D82 — Versions in the metrics, one version alert per target
+
+**An info metric with the versions as labels.** `enodia_version_info` carries
+what the drift view shows: current, latest in the branch, branch. Every update
+starts a new series, which is cheap at this rate of change.
+
+**The version is remembered in the state file,** like CVEs (D78): a target that
+doesn't answer still has its last known version.
+
+**Three levels, one at a time:** out of support is High, behind the branch is
+Warning, the latest release is Information. Out of support hides the other two:
+the latest release of a dead branch is no comfort. Prometheus has no
+counterpart for Information, as an alert that fires when all is well isn't
+useful there.
+
+**Unknown is not a state in Zabbix.** While a target doesn't answer, its status
+is `unknown`; the template skips that and keeps the last value, so its alerts
+neither close nor change level.
+
+**A Zabbix host shows the targets it is told to,** which amends D79's "one
+Zabbix host holds every target". Linked to an ordinary server, the template
+filled it with the alerts of the whole fleet. Now `{$ENODIA.TARGET.MATCHES}`
+picks them by id: a server gets its OS, its nginx and its Jira, and `.*` is
+still there for a single overview host. The default matches nothing, as too
+little is easier to notice and undo than thousands of foreign items. Each such
+host reads the whole page itself, which suits a selection, not a large fleet.
+
+**The levels exclude each other in the expression, not by dependency.** On
+first discovery Zabbix may judge "behind" before "out of support" has a value,
+and a dependency doesn't take back a problem that is already open.
+
+**Tests.** promtool for the rules. The templates were run on real Zabbix 6.0,
+7.0 and 8.0 with a fake page: each level, an update, and a target out of
+support that stopped answering.
