@@ -58,6 +58,23 @@ type ovalAdvisory struct {
 	URL      string
 	CVEs     []string
 	Severity string
+
+	// Levels is the severity level of each CVE the feed rates by itself.
+	// Severity is the notice's: one kernel USN rated Critical lists hundreds
+	// of CVEs that Canonical itself calls low or medium (D81).
+	Levels map[string]string `json:",omitempty"`
+}
+
+// level is one CVE's severity level, or "" when the feed only rates the
+// notice as a whole and the notice covers more than this CVE.
+func (a *ovalAdvisory) level(id string) string {
+	if l := a.Levels[id]; l != "" {
+		return l
+	}
+	if len(a.CVEs) == 1 {
+		return severityLevel(a.Severity)
+	}
+	return ""
 }
 
 // ovalRelease is every fix one OVAL file publishes for one release.
@@ -222,10 +239,34 @@ type ovalDefinition struct {
 			RefURL string `xml:"ref_url,attr"`
 		} `xml:"reference"`
 		Advisory struct {
-			Severity string   `xml:"severity"`
-			CVEs     []string `xml:"cve"`
+			Severity string    `xml:"severity"`
+			CVEs     []ovalCVE `xml:"cve"`
 		} `xml:"advisory"`
 	} `xml:"metadata"`
+}
+
+// ovalCVE is one <cve> of an advisory with the vendor's rating of it:
+// Canonical's priority, Red Hat's and AlmaLinux's impact, or the score
+// Oracle puts before the vector ("7.5/CVSS:3.1/...").
+type ovalCVE struct {
+	ID       string `xml:",chardata"`
+	Priority string `xml:"priority,attr"`
+	Impact   string `xml:"impact,attr"`
+	CVSS3    string `xml:"cvss3,attr"`
+}
+
+func (c ovalCVE) level() string {
+	if l := severityLevel(c.Priority); l != "" {
+		return l
+	}
+	if l := severityLevel(c.Impact); l != "" {
+		return l
+	}
+	score, _, ok := strings.Cut(c.CVSS3, "/")
+	if n, err := strconv.ParseFloat(score, 64); ok && err == nil {
+		return severityLevel(cvssV3Severity(n))
+	}
+	return ""
 }
 
 // ovalTest is a test reduced to what extraction reads.
@@ -471,7 +512,14 @@ func (x *ovalExtractor) definition(d *ovalDefinition) {
 		}
 	}
 	for _, c := range d.Metadata.Advisory.CVEs {
-		addCVE(strings.TrimSpace(c))
+		id := strings.TrimSpace(c.ID)
+		addCVE(id)
+		if l := c.level(); id != "" && l != "" {
+			if adv.Levels == nil {
+				adv.Levels = map[string]string{}
+			}
+			adv.Levels[id] = l
+		}
 	}
 	if len(adv.CVEs) == 0 {
 		return // a bug-fix or enhancement advisory (RHBA, RHEA): nothing to report
