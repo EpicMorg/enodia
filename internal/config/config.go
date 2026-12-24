@@ -248,6 +248,11 @@ type CredentialSpec struct {
 	// PrivateKeyFile and Passphrase are for kind: ssh-key.
 	PrivateKeyFile string `yaml:"private_key_file,omitempty"`
 	Passphrase     string `yaml:"passphrase,omitempty"`
+
+	// ClientID, ClientSecret and Realm are for kind: client-credentials.
+	ClientID     string `yaml:"client_id,omitempty"`
+	ClientSecret string `yaml:"client_secret,omitempty"`
+	Realm        string `yaml:"realm,omitempty"`
 }
 
 // TargetSpec is one service entry from config.

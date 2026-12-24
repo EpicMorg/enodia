@@ -29,6 +29,10 @@ const (
 	AuthBasic       AuthKind = "basic"
 	AuthPassword    AuthKind = "password" // Redis AUTH, SQL connect, ...
 	AuthSSHKey      AuthKind = "ssh-key"  // SSH public-key auth
+
+	// AuthClientCredentials is an OAuth 2.0 client id and secret, exchanged
+	// for a short-lived access token on every probe.
+	AuthClientCredentials AuthKind = "client-credentials"
 )
 
 // AuthSpec is what a probe declares it needs. It lets `config validate` reject
@@ -90,10 +94,17 @@ type Credentials struct {
 	// relative-path resolution magic, just os.ReadFile.
 	PrivateKeyFile string
 	Passphrase     string // decrypts PrivateKeyFile; empty for an unencrypted key
+
+	// ClientID, ClientSecret and Realm are for AuthClientCredentials. An
+	// empty Realm means "master".
+	ClientID     string
+	ClientSecret string
+	Realm        string
 }
 
 func (c Credentials) IsZero() bool {
-	return c.Value == "" && c.Password == "" && c.Username == "" && c.PrivateKeyFile == ""
+	return c.Value == "" && c.Password == "" && c.Username == "" && c.PrivateKeyFile == "" &&
+		c.ClientID == "" && c.ClientSecret == ""
 }
 
 // String prevents credentials from leaking through %v or %s.

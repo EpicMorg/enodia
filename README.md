@@ -158,12 +158,40 @@ host key verification reuses the same `pin_sha256`/`insecure` fields TLS
 targets already have.
 
 **A credential's `kind` has to match its transport.** HTTP products read
-`basic`, `bearer` or `token-header`; SSH probes read `ssh-key` or
+`basic`, `bearer` or `token-header` (Keycloak: `client-credentials` or
+`bearer`); SSH probes read `ssh-key` or
 `password`; Redis, PostgreSQL and the other wire-protocol probes read
 `password`. A user/password pair for a web UI or REST API (RouterOS,
 Harbor, Jenkins, a BMC) is therefore `kind: basic`, not `kind: password`.
 `config validate` and every run reject a mismatch and name the kinds the
 product does accept (D48).
+
+**Keycloak** shows its version only to an administrator's token, and those
+expire. Give enodia a client instead, and it gets a fresh token on every run:
+
+```yaml
+credentials:
+  keycloak:
+    kind: client-credentials
+    client_id: enodia
+    client_secret: "${KEYCLOAK_SECRET}"
+    realm: monitoring   # where the client lives; master by default
+```
+
+Create an empty realm for it, `monitoring` here, and in that realm:
+
+1. a client `enodia` with *Client authentication* and *Service accounts
+   roles* turned on;
+2. the `realm-management` role `manage-realm` for its service account. Newer
+   versions show the version to no weaker role, and in an empty realm it
+   reaches nothing else. Don't grant it in `master`;
+3. from 26.8 on, the client scope `kc-admin-api`, added to the client as
+   *Default*.
+
+This works on every version checked from 20 to 26.8 except 26.4, which shows
+its version only to clients in `master`. There, create the client in `master`
+with the `master-realm` role `query-realms`, which can't change anything
+(D80).
 
 ## Views
 
