@@ -305,6 +305,19 @@ func Get(product string) (Probe, error) {
 	return p, nil
 }
 
+// ResolverFor returns the lifecycle calendar to judge o by: the one its probe
+// picked for this observation, else the product's default. Zero if neither
+// exists.
+func ResolverFor(o Observation) ResolverRef {
+	if o.Resolver != nil {
+		return *o.Resolver
+	}
+	if p, err := Get(o.Product); err == nil {
+		return p.Meta().DefaultResolver
+	}
+	return ResolverRef{}
+}
+
 // Products lists every supported product id, sorted.
 func Products() []string {
 	out := make([]string, 0, len(builtin))

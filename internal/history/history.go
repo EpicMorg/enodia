@@ -95,10 +95,7 @@ func Build(ctx context.Context, files []*inventory.File, res *resolver.Resolver,
 				order = append(order, o.ID)
 			}
 
-			var ref probe.ResolverRef
-			if p, err := probe.Get(o.Product); err == nil {
-				ref = p.Meta().DefaultResolver
-			}
+			ref := probe.ResolverFor(o)
 			var cycles []resolver.Cycle
 			var resolveErr error
 			if ref.Type != "" {

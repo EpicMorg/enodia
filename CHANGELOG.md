@@ -30,6 +30,11 @@ below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
   data, which doesn't describe them. A package whose origin the host can't
   tell is still matched as before (D74).
 
+### Fixed
+
+- `enodia history` judges SonarQube Community Build by its own support
+  calendar, as `check` already did, instead of the SonarQube Server one.
+
 ## [2.2.1+0] — 2026-10-27
 
 A maintenance release: probes stop tripping over their own version checks

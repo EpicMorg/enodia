@@ -122,14 +122,7 @@ func assess(ctx context.Context, inv *inventory.File, policy evaluate.Policy, re
 	asOf := inv.Header.CollectedAt
 	out := make([]evaluate.Assessment, 0, len(inv.Observations))
 	for _, o := range inv.Observations {
-		var ref probe.ResolverRef
-		if p, err := probe.Get(o.Product); err == nil {
-			ref = p.Meta().DefaultResolver
-		}
-		if o.Resolver != nil {
-			ref = *o.Resolver
-		}
-
+		ref := probe.ResolverFor(o)
 		var cycles []resolver.Cycle
 		var resolveErr error
 		if ref.Type != "" {
