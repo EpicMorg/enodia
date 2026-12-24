@@ -112,3 +112,28 @@ func TestWarnsOnMissingScheme(t *testing.T) {
 		t.Error("an address without a scheme must produce a warning")
 	}
 }
+
+// The owner is needed most on a target that doesn't answer.
+func TestRunCarriesTheOwner(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Fail") != "" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(manifest))
+	}))
+	defer srv.Close()
+
+	ok := probe.Target{ID: "ok", Owner: "billing", Product: "jira", Address: srv.URL, HTTP: srv.Client(), Timeout: time.Second}
+	rejected, unsupported := ok, ok
+	rejected.Headers = map[string]string{"X-Fail": "1"}
+	unsupported.Product = "no-such-product"
+	for i, o := range Run(context.Background(), []probe.Target{ok, rejected, unsupported}, Options{}) {
+		if o.Owner != "billing" {
+			t.Errorf("result %d (error %q): owner %q", i, o.Error, o.Owner)
+		}
+		if (i == 0) != o.OK() {
+			t.Errorf("result %d: OK = %v", i, o.OK())
+		}
+	}
+}

@@ -313,3 +313,21 @@ targets:
 		t.Fatal("expected an error for an invalid duration")
 	}
 }
+
+func TestBuildOwnerFallsBackToDefaults(t *testing.T) {
+	c := &Config{
+		SchemaVersion: 1,
+		Defaults:      Defaults{Owner: "platform"},
+		Targets: []TargetSpec{
+			{ID: "a", Product: "jira", Address: "https://a.example.com"},
+			{ID: "b", Product: "jira", Address: "https://b.example.com", Owner: "billing"},
+		},
+	}
+	targets, err := c.Build(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if targets[0].Owner != "platform" || targets[1].Owner != "billing" {
+		t.Fatalf("got owners %q and %q", targets[0].Owner, targets[1].Owner)
+	}
+}

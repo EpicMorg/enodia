@@ -1,0 +1,499 @@
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+===ENODIA-DEBIAN-VERSION===
+12.15
+===ENODIA-DEBIAN-KERNEL===
+#1 SMP PREEMPT_DYNAMIC Debian 6.12.111-1 (2026-09-28)
+===ENODIA-DEBIAN-PACKAGES===
+ii 	adduser	3.134	adduser
+ii 	apt	2.6.2	apt
+ii 	base-files	12.4+deb12u15	base-files
+ii 	base-passwd	3.6.1	base-passwd
+ii 	bash	5.2.15-2	bash
+ii 	util-linux	2.38.1-5+deb12u4	bsdutils
+ii 	ca-certificates	20250419~deb12u2	ca-certificates
+ii 	coreutils	9.1-1	coreutils
+ii 	dash	0.5.12-2	dash
+ii 	debconf	1.5.82	debconf
+ii 	debian-archive-keyring	2023.3+deb12u2	debian-archive-keyring
+ii 	debianutils	5.7-0.5~deb12u1	debianutils
+ii 	diffutils	1:3.8-4	diffutils
+ii 	dpkg	1.21.23	dpkg
+ii 	e2fsprogs	1.47.0-2	e2fsprogs
+ii 	findutils	4.9.0-4	findutils
+ii 	gcc-12	12.2.0-14+deb12u1	gcc-12-base
+ii 	gnupg2	2.2.40-1.1+deb12u2	gpgv
+ii 	grep	3.8-5	grep
+ii 	gzip	1.12-1	gzip
+ii 	hostname	3.23+nmu1	hostname
+ii 	init-system-helpers	1.65.2+deb12u1	init-system-helpers
+ii 	acl	2.3.1-3	libacl1
+ii 	apt	2.6.2	libapt-pkg6.0
+ii 	attr	1:2.5.1-4	libattr1
+ii 	audit	1:3.0.9-1	libaudit-common
+ii 	audit	1:3.0.9-1	libaudit1
+ii 	util-linux	2.38.1-5+deb12u4	libblkid1
+ii 	bzip2	1.0.8-5	libbz2-1.0
+ii 	glibc	2.36-9+deb12u15	libc-bin
+ii 	glibc	2.36-9+deb12u15	libc6
+ii 	libcap-ng	0.8.3-1	libcap-ng0
+ii 	libcap2	1:2.66-4+deb12u3	libcap2
+ii 	e2fsprogs	1.47.0-2	libcom-err2
+ii 	libxcrypt	1:4.4.33-2	libcrypt1
+ii 	db5.3	5.3.28+dfsg2-1	libdb5.3
+ii 	cdebconf	0.270	libdebconfclient0
+ii 	e2fsprogs	1.47.0-2	libext2fs2
+ii 	libffi	3.4.4-1	libffi8
+ii 	gcc-12	12.2.0-14+deb12u1	libgcc-s1
+ii 	libgcrypt20	1.10.1-3+deb12u1	libgcrypt20
+ii 	gmp	2:6.2.1+dfsg1-1.1	libgmp10
+ii 	gnutls28	3.7.9-2+deb12u7	libgnutls30
+ii 	libgpg-error	1.46-1	libgpg-error0
+ii 	nettle	3.8.1-2	libhogweed6
+ii 	libidn2	2.3.3-1	libidn2-0
+ii 	lz4	1.9.4-1	liblz4-1
+ii 	xz-utils	5.4.1-1+deb12u2	liblzma5
+ii 	libmd	1.0.4-2	libmd0
+ii 	util-linux	2.38.1-5+deb12u4	libmount1
+ii 	nettle	3.8.1-2	libnettle8
+ii 	p11-kit	0.24.1-2	libp11-kit0
+ii 	pam	1.5.2-6+deb12u3	libpam-modules
+ii 	pam	1.5.2-6+deb12u3	libpam-modules-bin
+ii 	pam	1.5.2-6+deb12u3	libpam-runtime
+ii 	pam	1.5.2-6+deb12u3	libpam0g
+ii 	pcre2	10.42-1+deb12u2	libpcre2-8-0
+ii 	libseccomp	2.5.4-1+deb12u1	libseccomp2
+ii 	libselinux	3.4-1	libselinux1
+ii 	libsemanage	3.4-1	libsemanage-common
+ii 	libsemanage	3.4-1	libsemanage2
+ii 	libsepol	3.4-2.1	libsepol2
+ii 	util-linux	2.38.1-5+deb12u4	libsmartcols1
+ii 	e2fsprogs	1.47.0-2	libss2
+ii 	openssl	3.0.22-1~deb12u2	libssl3
+ii 	gcc-12	12.2.0-14+deb12u1	libstdc++6
+ii 	systemd	252.39-1~deb12u2	libsystemd0
+ii 	libtasn1-6	4.19.0-2+deb12u1	libtasn1-6
+ii 	ncurses	6.4-4	libtinfo6
+ii 	systemd	252.39-1~deb12u2	libudev1
+ii 	libunistring	1.0-2	libunistring2
+ii 	util-linux	2.38.1-5+deb12u4	libuuid1
+ii 	xxhash	0.8.1-1	libxxhash0
+ii 	libzstd	1.5.4+dfsg2-5+deb12u1	libzstd1
+ii 	shadow	1:4.13.1+dfsg1-0+deb12u1	login
+ii 	e2fsprogs	1.47.0-2	logsave
+ii 	mawk	1.3.4.20200120-3.1	mawk
+ii 	util-linux	2.38.1-5+deb12u4	mount
+ii 	ncurses	6.4-4	ncurses-base
+ii 	ncurses	6.4-4	ncurses-bin
+ii 	nginx	1.26.2-1~bookworm	nginx
+ii 	openssl	3.0.22-1~deb12u2	openssl
+ii 	shadow	1:4.13.1+dfsg1-0+deb12u1	passwd
+ii 	perl	5.36.0-7+deb12u4	perl-base
+ii 	sed	4.9-1+deb12u1	sed
+ii 	sysvinit	3.06-4	sysvinit-utils
+ii 	tar	1.34+dfsg-1.2+deb12u1	tar
+ii 	tzdata	2026f-0+deb12u1	tzdata
+ii 	usrmerge	37~deb12u1	usr-is-merged
+ii 	util-linux	2.38.1-5+deb12u4	util-linux
+ii 	util-linux	2.38.1-5+deb12u4	util-linux-extra
+ii 	zlib	1:1.2.13.dfsg-1+deb12u1	zlib1g
+===ENODIA-APT-ORIGINS===
+Package files:
+ 100 /var/lib/dpkg/status
+     release a=now
+ 500 http://nginx.org/packages/debian bookworm/nginx amd64 Packages
+     release v=12.0,o=nginx,a=stable,n=bookworm,l=nginx,c=nginx,b=amd64
+     origin nginx.org
+ 500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+     release v=12,o=Debian,a=oldstable-security,n=bookworm-security,l=Debian-Security,c=main,b=amd64
+     origin deb.debian.org
+ 500 http://deb.debian.org/debian bookworm-updates/main amd64 Packages
+     release v=12-updates,o=Debian,a=oldstable-updates,n=bookworm-updates,l=Debian,c=main,b=amd64
+     origin deb.debian.org
+ 500 http://deb.debian.org/debian bookworm/main amd64 Packages
+     release v=12.15,o=Debian,a=oldstable,n=bookworm,l=Debian,c=main,b=amd64
+     origin deb.debian.org
+Pinned packages:
+adduser:
+ *** 3.134 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+apt:
+ *** 2.6.2 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+base-files:
+ *** 12.4+deb12u15 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+base-passwd:
+ *** 3.6.1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+bash:
+ *** 5.2.15-2+b13 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+bsdutils:
+ *** 1:2.38.1-5+deb12u4 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+ca-certificates:
+ *** 20250419~deb12u2 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+coreutils:
+ *** 9.1-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+dash:
+ *** 0.5.12-2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+debconf:
+ *** 1.5.82 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+debian-archive-keyring:
+ *** 2023.3+deb12u2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+debianutils:
+ *** 5.7-0.5~deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+diffutils:
+ *** 1:3.8-4 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+dpkg:
+ *** 1.21.23 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+e2fsprogs:
+ *** 1.47.0-2+b2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+findutils:
+ *** 4.9.0-4 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+gcc-12-base:
+ *** 12.2.0-14+deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+gpgv:
+ *** 2.2.40-1.1+deb12u2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+grep:
+ *** 3.8-5 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+gzip:
+ *** 1.12-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+hostname:
+ *** 3.23+nmu1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+init-system-helpers:
+ *** 1.65.2+deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libacl1:
+ *** 2.3.1-3 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libapt-pkg6.0:
+ *** 2.6.2 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libattr1:
+ *** 1:2.5.1-4 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libaudit-common:
+ *** 1:3.0.9-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libaudit1:
+ *** 1:3.0.9-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libblkid1:
+ *** 2.38.1-5+deb12u4 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libbz2-1.0:
+ *** 1.0.8-5+b1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libc-bin:
+ *** 2.36-9+deb12u15 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libc6:
+  Installed: 2.36-9+deb12u15
+  Candidate: 2.36-9+deb12u15
+  Version table:
+ *** 2.36-9+deb12u15 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     2.36-9+deb12u14 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+libcap-ng0:
+ *** 0.8.3-1+b3 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libcap2:
+ *** 1:2.66-4+deb12u3+b1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libcom-err2:
+ *** 1.47.0-2+b2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libcrypt1:
+ *** 1:4.4.33-2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libdb5.3:
+ *** 5.3.28+dfsg2-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libdebconfclient0:
+ *** 0.270 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libext2fs2:
+ *** 1.47.0-2+b2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libffi8:
+ *** 3.4.4-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libgcc-s1:
+ *** 12.2.0-14+deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libgcrypt20:
+ *** 1.10.1-3+deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libgmp10:
+ *** 2:6.2.1+dfsg1-1.1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libgnutls30:
+ *** 3.7.9-2+deb12u7 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libgpg-error0:
+ *** 1.46-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libhogweed6:
+ *** 3.8.1-2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libidn2-0:
+ *** 2.3.3-1+b1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+liblz4-1:
+ *** 1.9.4-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+liblzma5:
+ *** 5.4.1-1+deb12u2 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libmd0:
+ *** 1.0.4-2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libmount1:
+ *** 2.38.1-5+deb12u4 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libnettle8:
+ *** 3.8.1-2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libp11-kit0:
+ *** 0.24.1-2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libpam-modules:
+ *** 1.5.2-6+deb12u3 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libpam-modules-bin:
+ *** 1.5.2-6+deb12u3 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libpam-runtime:
+ *** 1.5.2-6+deb12u3 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libpam0g:
+ *** 1.5.2-6+deb12u3 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libpcre2-8-0:
+ *** 10.42-1+deb12u2 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libseccomp2:
+ *** 2.5.4-1+deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libselinux1:
+ *** 3.4-1+b6 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libsemanage-common:
+ *** 3.4-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libsemanage2:
+ *** 3.4-1+b5 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libsepol2:
+ *** 3.4-2.1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libsmartcols1:
+ *** 2.38.1-5+deb12u4 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libss2:
+ *** 1.47.0-2+b2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libssl3:
+ *** 3.0.22-1~deb12u2 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libstdc++6:
+ *** 12.2.0-14+deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libsystemd0:
+ *** 252.39-1~deb12u2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libtasn1-6:
+ *** 4.19.0-2+deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libtinfo6:
+ *** 6.4-4 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libudev1:
+ *** 252.39-1~deb12u2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libunistring2:
+ *** 1.0-2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libuuid1:
+ *** 2.38.1-5+deb12u4 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+libxxhash0:
+ *** 0.8.1-1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+libzstd1:
+ *** 1.5.4+dfsg2-5+deb12u1 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+login:
+ *** 1:4.13.1+dfsg1-0+deb12u1 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+logsave:
+ *** 1.47.0-2+b2 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+mawk:
+ *** 1.3.4.20200120-3.1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+mount:
+ *** 2.38.1-5+deb12u4 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+ncurses-base:
+ *** 6.4-4 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+ncurses-bin:
+ *** 6.4-4 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+nginx:
+ *** 1.26.2-1~bookworm 500
+        500 http://nginx.org/packages/debian bookworm/nginx amd64 Packages
+        100 /var/lib/dpkg/status
+openssl:
+ *** 3.0.22-1~deb12u2 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+passwd:
+ *** 1:4.13.1+dfsg1-0+deb12u1 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+perl-base:
+ *** 5.36.0-7+deb12u4 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+sed:
+ *** 4.9-1+deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+sysvinit-utils:
+ *** 3.06-4 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+tar:
+ *** 1.34+dfsg-1.2+deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+tzdata:
+ *** 2026f-0+deb12u1 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+usr-is-merged:
+ *** 37~deb12u1 500
+        500 http://deb.debian.org/debian bookworm/main amd64 Packages
+        100 /var/lib/dpkg/status
+util-linux:
+ *** 2.38.1-5+deb12u4 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+util-linux-extra:
+ *** 2.38.1-5+deb12u4 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+zlib1g:
+ *** 1:1.2.13.dfsg-1+deb12u1 500
+        500 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages
+        100 /var/lib/dpkg/status

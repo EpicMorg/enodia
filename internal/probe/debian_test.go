@@ -189,14 +189,14 @@ func TestDebianProbeOldFixtureHasNoPackages(t *testing.T) {
 }
 
 func TestParseDpkgSourcePackages(t *testing.T) {
-	got := parseDpkgSourcePackages("" +
-		"ii \tacl\t2.3.2-2\n" +
-		"rc \tfoo\t1.0-1\n" + // removed, config files left: not installed
-		"ii \tlinux\t6.12.111-1\n" +
-		"ii \tlinux\t6.12.74-2\n" + // old headers still installed: the oldest wins
-		"hi \theld\t2.0\n" + // on hold, still installed
-		"iU \tunpacked\t3.0\n" + // unpacked, not configured
-		"garbage line\n")
+	got, _ := parseDpkgSourcePackages(""+
+		"ii \tacl\t2.3.2-2\n"+
+		"rc \tfoo\t1.0-1\n"+ // removed, config files left: not installed
+		"ii \tlinux\t6.12.111-1\n"+
+		"ii \tlinux\t6.12.74-2\n"+ // old headers still installed: the oldest wins
+		"hi \theld\t2.0\n"+ // on hold, still installed
+		"iU \tunpacked\t3.0\n"+ // unpacked, not configured
+		"garbage line\n", nil)
 	want := map[string]string{"acl": "2.3.2-2", "linux": "6.12.74-2", "held": "2.0"}
 	if len(got) != len(want) {
 		t.Fatalf("got %v, want %v", got, want)
@@ -206,7 +206,7 @@ func TestParseDpkgSourcePackages(t *testing.T) {
 			t.Fatalf("got %v, want %v", got, want)
 		}
 	}
-	if parseDpkgSourcePackages("") != nil {
+	if pkgs, _ := parseDpkgSourcePackages("", nil); pkgs != nil {
 		t.Fatal("empty output must give nil")
 	}
 }

@@ -21,6 +21,7 @@ var (
 	exportViewFlag     string
 	exportWarnDaysFlag int
 	exportFailOnFlag   []string
+	exportStateFlag    string
 )
 
 var exportCmd = &cobra.Command{
@@ -52,6 +53,7 @@ func init() {
 		"html only: restrict the report to one view (compact, lifecycle, drift, fleet); default is all four")
 	exportCmd.Flags().IntVar(&exportWarnDaysFlag, "warn-days", 0, "warn this many days before a lifecycle boundary is reached")
 	exportCmd.Flags().StringSliceVar(&exportFailOnFlag, "fail-on", nil, "escalate an axis value to a hard failure (repeatable)")
+	exportCmd.Flags().StringVar(&exportStateFlag, "state", "", "prometheus only: "+stateFlagUsage)
 }
 
 func runExportCmd(cmd *cobra.Command, _ []string) error {
@@ -90,6 +92,17 @@ func runExportCmd(cmd *cobra.Command, _ []string) error {
 	}
 	assessments := assess(cmd.Context(), inv, policy, buildResolver(cmd), cveIndex)
 	report := buildReport(inv, assessments)
+	if format == "prometheus" { // the only format that shows it
+		state, err := openState(exportStateFlag)
+		if err != nil {
+			return &ExitError{Code: 1, Err: err}
+		}
+		if state != nil {
+			if err := state.Apply(&report); err != nil {
+				return &ExitError{Code: 1, Err: err}
+			}
+		}
+	}
 
 	out := cmd.OutOrStdout()
 	if exportOutputFlag != "" && exportOutputFlag != "-" {

@@ -216,6 +216,110 @@ jira     10.3.2     ok           2      jira-1, jira-2
 carry every observation and assessment; views only shape the table and the
 HTML report (see "Reporting").
 
+## Metrics
+
+The same data in Prometheus format comes from `enodia serve` at `/metrics`, or
+as a file from `enodia export --format prometheus`. A web server can hand that
+file out, so a cron job that already builds the HTML page needs no second
+process:
+
+```sh
+enodia collect -o inventory.jsonl
+enodia export --from inventory.jsonl --format html -o index.html
+enodia export --from inventory.jsonl --format prometheus \
+  --state /var/lib/enodia/state.json -o metrics.tmp && mv metrics.tmp metrics
+```
+
+The metrics say which hosts are vulnerable: open them to your monitoring only.
+
+| Metric | Labels besides `id` | Value |
+|---|---|---|
+| `enodia_target_info` | `product`, `owner` | 1 |
+| `enodia_patch_status`, `enodia_lifecycle_status`, `enodia_branch_status` | `status` | 1 for the current state |
+| `enodia_severity` | | 0 none, 1 info, 2 warn, 3 fail; CVEs don't affect it |
+| `enodia_eol_timestamp_seconds`, `enodia_support_end_timestamp_seconds` | | when support ends |
+| `enodia_probe_success` | | 1 if the target answered, 0 if not |
+| `enodia_last_success_timestamp_seconds` | | when it last answered |
+| `enodia_cves` | `owner`, `scope`, `severity`, `fix` | distinct open CVEs |
+| `enodia_cve_oldest_seen_timestamp_seconds` | same as `enodia_cves` | when the longest-open of them was first seen |
+
+- **`owner`** is the team from `enodia.yaml`: `owner:` on a target, or
+  `defaults.owner` for the rest.
+- **`scope`** is `package` or `service`, see
+  [Service targets and host targets](#service-targets-and-host-targets). Alert
+  on `package` first: `service` also counts CVEs the distribution has already
+  fixed by a backport.
+- **`severity`** is `critical`, `high`, `medium`, `low` or `unknown`. For
+  packages it is the distribution's own rating, except on Debian, which leaves
+  most CVEs unrated: there, and wherever a rating is missing, it is NVD's, so
+  configure `cve.nvd`.
+- **`fix`** is `available`, `subscription` (Ubuntu Pro only) or `unknown`
+  (every `service` CVE).
+
+A target with no open CVEs has zeros. One enodia has no CVE data for has no
+`enodia_cves` at all, which is not the same as clean.
+
+`--state` names a file that remembers between runs when each CVE was first seen
+and what was open on a target when it last answered. Without it there is no
+`enodia_cve_oldest_seen_timestamp_seconds`, and a target that doesn't answer
+loses its `enodia_cves`, which looks like a fix. Dates start from the first run
+with the file. In a container, mount its directory, not the file itself: the
+file is replaced on every run.
+
+### Alerts
+
+`contrib/` has ready-made alerts on these metrics, the same set for both
+systems. Each carries the target's `owner`, to route it by.
+
+| Condition | Zabbix | Prometheus |
+|---|---|---|
+| critical package CVEs with a fix available | High | critical |
+| …open for over 7 days | Disaster | critical |
+| high package CVEs with a fix available | Warning | warning |
+| …open for over 30 days | High | critical |
+| the version is out of support | Average | warning |
+| a target hasn't answered for 2 days, or never has | Warning | warning |
+| nothing has answered for 36 hours, or there are no metrics for an hour | Warning | warning |
+
+`service` CVEs raise no alerts, for the reason above. The "over N days" ones
+need `--state`.
+
+- **Zabbix:** import
+  [`enodia_zabbix_7.0.yaml`](contrib/zabbix/enodia_zabbix_7.0.yaml) for 7.0 and
+  later, 8.0 included, or
+  [`enodia_zabbix_6.0.yaml`](contrib/zabbix/enodia_zabbix_6.0.yaml) for 6.0.
+  Link the template to one host and set `{$ENODIA.URL}` there: every target is
+  discovered on that host. The thresholds are macros too.
+- **Prometheus and Alertmanager:** add
+  [`enodia.rules.yml`](contrib/prometheus/enodia.rules.yml) to `rule_files`.
+
+If you collect less often than daily, raise the 36 hours and the 2 days, keeping
+the second one larger.
+
+## History
+
+Save each collection under its own date, and `history` reads the directory
+back as a timeline per target:
+
+```console
+$ enodia collect -o "inventories/$(date +%F).jsonl"   # daily, from cron
+$ enodia history --dir inventories
+ID         DATE        VERSION  PATCH    LIFECYCLE  BRANCH     SEVERITY  CHANGE
+jira-main  2026-12-01  10.3.24  behind   active     newer_lts  warn      -
+jira-main  2026-12-02  10.3.25  behind   active     newer_lts  warn      upgrade
+jira-main  2026-12-03  -        unknown  unknown    unknown    warn      -
+jira-main  2026-12-04  10.3.24  behind   active     newer_lts  warn      rollback from 10.3.25
+web01      2026-12-01  13.6     behind   active     latest     warn      -
+web01      2026-12-02  13.6     behind   active     latest     warn      -
+web01      2026-12-03  13.6     behind   active     latest     warn      -
+web01      2026-12-04  13.6     behind   active     latest     warn      packages rolled back: openssl 3.5.7-1~deb13u3 -> 3.5.7-1~deb13u2
+```
+
+`CHANGE` compares each version with the last one known, skipping snapshots
+where the probe failed, and also names packages that went back on a host. When
+enodia can't tell which version is newer, it says `changed`. `--format json`
+has the same data in full.
+
 ## Installation
 
 Each [release](https://github.com/EpicMorg/enodia/releases/latest) carries a
@@ -385,6 +489,62 @@ cve:
     path: /var/lib/enodia/cve/nginx.html       # https://nginx.org/en/security_advisories.html
 ```
 
+### Service targets and host targets
+
+CVEs are matched in two separate ways, depending on the target:
+
+| | Service target (`nginx`, `ssh`, `postgresql`, ...) | Host target (`debian`, `ubuntu`, `rocky-linux`, ...) |
+|---|---|---|
+| Version it uses | what the running service reports | installed packages, over SSH |
+| Compared with | BDU, NVD, the vendor's own advisories | the distribution's own security data |
+| Distribution backports | not seen: a patched package can still be flagged | seen |
+| CVEs the distribution hasn't fixed yet | shown | left out |
+| Third-party packages, containers, manual installs | checked, if enodia has CVE data for the product | not checked (exceptions under "Sources") |
+
+**Backports cause most of the disagreements.** Distributions fix a CVE
+without changing the upstream version. Ubuntu 24.04 ships OpenSSH 9.6p1 and
+fixed CVE-2024-6387 in package `1:9.6p1-3ubuntu13.3`. The service still
+reports 9.6p1, and NVD lists everything from 8.6 up to 9.8 as vulnerable. On
+a host with all updates (`1:9.6p1-3ubuntu13.20`), matched against those two
+sources:
+
+```console
+ID         PRODUCT  ...  CVES
+web01-ssh  ssh      ...  1
+web01      ubuntu   ...  -
+```
+
+Both rows are correct about what they compare. enodia doesn't cancel one with
+the other: hiding a real CVE is worse than showing one that needs a second
+look.
+
+**Which target to add:**
+
+- **Software from the distribution's own packages:** the host target. It is
+  the one to trust for CVEs. A service target is still useful for lifecycle
+  and version, but check its CVEs against the host's findings.
+- **Software from the vendor's repository** (nginx.org, PGDG, Remi), **a
+  container, an archive or an appliance:** a service target. The
+  distribution's data says nothing about it.
+- **A server with both:** add both, under different ids.
+
+```yaml
+targets:
+  - id: web01             # the system and everything installed from Debian
+    product: debian
+    address: web01.example.com
+    credentials: web01-ssh
+
+  - id: web01-nginx       # nginx installed from nginx.org
+    product: nginx
+    address: https://web01.example.com
+```
+
+When the two disagree about a distribution package, look the CVE up on the
+distribution's tracker. "Fixed" at or below the installed version means the
+service finding is a backport. "Vulnerable" means there is no fix yet, which
+the host target doesn't report.
+
 ### Updating the databases
 
 ```sh
@@ -474,6 +634,18 @@ same way:
 | Oracle Linux | `https://linux.oracle.com/security/oval/com.oracle.elsa-ol<N>.xml.bz2` |
 | Astra Linux SE | `https://dl.astralinux.ru/astra/oval/<1.7\|1.8>_x86-64/oval-definitions-alse-<1.7\|1.8>.xml` |
 | RED OS | `https://redos.red-soft.ru/support/secure/<7.3\|8.0>/redos.xml` |
+
+Some Ubuntu fixes are published only for Ubuntu Pro subscribers. Those
+findings say "needs Ubuntu Pro" and name the newest version available
+without it, if there is one.
+
+Packages the distribution didn't build (EPEL, Remi, nginx.org, ...) are not
+in its security data. On `debian`, `ubuntu`, `linuxmint`, `rhel`,
+`rocky-linux`, `almalinux` and `oracle-linux` targets they are left out of the
+matching and shown as "N not covered" next to the CVE count. Add a target for
+the service itself (e.g. `nginx`) to have those checked.
+A package whose origin the host can't tell, and any package on `astra-linux`,
+`redos` and `alpine-linux`, is still matched by name.
 
 Rocky's own OVAL file is refused: it is far from complete, so Rocky hosts
 are matched against Red Hat's. Parsed OVAL is cached like BDU and NVD.

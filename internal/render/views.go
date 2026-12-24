@@ -3,6 +3,7 @@
 package render
 
 import (
+	"fmt"
 	"sort"
 	"strconv"
 	"strings"
@@ -68,14 +69,19 @@ func compactRows(r Report) (headers []string, rows [][]string, tones []RowTone) 
 
 // cveCount is the CVES cell shared by every view that shows one: how many
 // distinct CVEs a's findings cover (BDU and NVD each report the same CVE,
-// NVD once per matching CPE — see groupCVEs), "-" when there are none.
+// NVD once per matching CPE — see groupCVEs), "-" when there are none,
+// and how many third-party packages weren't checked at all.
 // Always the last column, so the HTML renderer can find it without a
 // per-view index table.
 func cveCount(a evaluate.Assessment) string {
-	if len(a.CVEs) == 0 {
-		return "-"
+	count := "-"
+	if len(a.CVEs) > 0 {
+		count = strconv.Itoa(distinctCVECount(a.CVEs))
 	}
-	return strconv.Itoa(distinctCVECount(a.CVEs))
+	if n := len(a.UncoveredPackages); n > 0 {
+		count += fmt.Sprintf(" (%d not covered)", n)
+	}
+	return count
 }
 
 // isUnreachableAnomaly reports whether a's Reason is a genuine reachability

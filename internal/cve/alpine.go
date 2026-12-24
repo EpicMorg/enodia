@@ -113,15 +113,20 @@ func loadAlpineFile(path string, db alpineSecdb) error {
 	return nil
 }
 
+// alpineBranch is the secdb branch of an Alpine release: "3.20.3" -> "v3.20".
+func alpineBranch(release string) string {
+	parts := strings.SplitN(release, ".", 3)
+	if len(parts) < 2 {
+		return ""
+	}
+	return "v" + parts[0] + "." + parts[1]
+}
+
 // lookupAlpine is LookupPackages for product "alpine-linux": q.Packages
 // are origin (aport) packages, the name secdb is keyed on; q.Version's
 // major.minor picks the branch ("3.20.3" -> "v3.20").
 func (idx *Index) lookupAlpine(q PackageQuery) []Finding {
-	parts := strings.SplitN(q.Version, ".", 3)
-	if len(parts) < 2 {
-		return nil
-	}
-	byPkg := idx.alpine["v"+parts[0]+"."+parts[1]]
+	byPkg := idx.alpine[alpineBranch(q.Version)]
 	if byPkg == nil {
 		return nil
 	}
@@ -131,7 +136,7 @@ func (idx *Index) lookupAlpine(q PackageQuery) []Finding {
 		agg := packageAggregate{cmp: version.CompareAPK, rank: func(string) int { return 0 }}
 		for _, fix := range byPkg[pkg] {
 			if version.CompareAPK(have, fix.Fixed) < 0 {
-				agg.add(fix.Fixed, "", nil, fix.CVEs...)
+				agg.add(fix.Fixed, "", fix.CVEs...)
 			}
 		}
 		if f, ok := agg.finding("alpine", pkg, have); ok {

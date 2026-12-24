@@ -6,7 +6,55 @@ Notable changes to enodia, release by release. Tags follow this project's own
 change, not to sidestep a real version bump. Full reasoning behind any change
 below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
 
-## [Unreleased]
+## [2.3.0+0] — 2026-12-24
+
+CVEs reach your monitoring: `/metrics` counts them by severity and owner and
+says since when, with ready-made alerts for Zabbix and Alertmanager. Packages
+from third-party repositories are reported as not covered instead of being
+matched against the distribution's data, and fixes that need Ubuntu Pro are
+marked. Existing configs keep working.
+
+### Added
+
+- Third-party packages on a host (EPEL, Remi, nginx.org, any other
+  repository) are reported as "not covered" next to its CVE count, listed
+  with their origin in the HTML report and as `uncoveredPackages` in JSON.
+  Works for Debian, Ubuntu, Linux Mint and the RHEL family (D74).
+- Ubuntu findings say when the fix is published only for Ubuntu Pro, and
+  which version is available without it, if any: in the HTML report, and in
+  JSON as `Subscription` and `FreeFixedVersion` (D75).
+- `enodia history` has a CHANGE column: `upgrade`, `rollback from <version>`,
+  or `changed from <version>` when the order can't be told. It also names
+  packages that went back to an older version on a host. In JSON: `change`,
+  `previousVersion`, `packageRollbacks` (D76).
+- Prometheus metrics for CVEs: `enodia_cves` counts the open ones per target by
+  scope, severity and whether a fix is available, and
+  `enodia_cve_oldest_seen_timestamp_seconds` says since when. Also new:
+  `enodia_probe_success` and `enodia_last_success_timestamp_seconds` (D78).
+- `--state` for `serve` and `export --format prometheus`: a file that keeps
+  those dates between runs, and the last known CVEs of a target that doesn't
+  answer (D78).
+- `owner` on a target, or in `defaults`: the team responsible, as a label in
+  the metrics and a field in JSON (D78).
+- Ready-made alerts on the metrics: a Zabbix template (6.0, and 7.0 to 8.0)
+  and Prometheus rules for Alertmanager, in `contrib/` (D79).
+- README: which CVEs a service target finds and which a host target finds,
+  why the two can disagree, and which to add.
+
+### Changed
+
+- `golang.org/x/crypto` updated to 0.60.0.
+- `enodia_target_info` has a new `owner` label (D78).
+- The parsed BDU and NVD cache is rebuilt once after the upgrade, which makes
+  the first run slower (D78).
+- Third-party packages are no longer compared against the distribution's security
+  data, which doesn't describe them. A package whose origin the host can't
+  tell is still matched as before (D74).
+
+### Fixed
+
+- `enodia history` judges SonarQube Community Build by its own support
+  calendar, as `check` already did, instead of the SonarQube Server one.
 
 ## [2.2.1+0] — 2026-10-27
 

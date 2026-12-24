@@ -1341,6 +1341,13 @@ Everything found running 2.0 against a real ~600-target fleet is done
   `<h1>404 Not Found</h1>`, nothing to read — `not_supported` stays right
   there. Still unchecked against `server_tokens on` with a rewritten header
 
+Raised in the 2026-10-30 Habr discussion (article 1101784); each confirmed
+against the code before being written down here:
+
+- "Not covered" third-party packages: done for Debian, Ubuntu, Linux Mint and
+  the RHEL family (D74). Left: Astra Linux, RED OS and Alpine, once their
+  repositories' origin values are read on real hosts.
+
 ## Later
 
 - CVE correlation via OSV.dev specifically — investigated twice,
@@ -1381,6 +1388,12 @@ Everything found running 2.0 against a real ~600-target fleet is done
 
 ## Deliberately not planned
 
+- Sending notifications from enodia itself, webhooks included. Zabbix and
+  Alertmanager do it from the metrics, with ready-made alerts in `contrib/`
+  (D78, D79).
+- Filtering service CVEs by host architecture. NVD and BDU almost never state
+  one for the products enodia maps: 1 of 15,020 CVEs and 231 of 4,680 records
+  (D77). Package matching keeps its architecture filter.
 - A dedicated Percona Server probe. Percona tracks MySQL's exact version
   numbering (`8.0.36-28` is MySQL 8.0.36, Percona release 28), unlike
   MariaDB's own scheme, so the `mysql` probe already reads the right

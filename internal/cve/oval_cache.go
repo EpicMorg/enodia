@@ -12,7 +12,7 @@ import (
 
 // ovalCacheFormat is bumped whenever what an ovalRelease carries, or how
 // an OVAL file is read into one, changes.
-const ovalCacheFormat = 2
+const ovalCacheFormat = 3
 
 // ovalCacheFile is one OVAL file's extracted fixes, stored as data: the
 // advisories once, each fix pointing at its own by index.
@@ -27,11 +27,13 @@ type ovalCacheFile struct {
 
 type ovalCachedFix struct {
 	Package, Fixed, Module, Arch, Variant string
+	Pro                                   bool `json:",omitempty"`
 	Adv                                   int
 }
 
 type ovalCachedKernel struct {
 	Flavour, Pattern, Fixed string
+	Pro                     bool `json:",omitempty"`
 	Adv                     int
 }
 
@@ -90,7 +92,7 @@ func tryLoadOVALCache(cachePath string, sig fileSignature, warn func(string)) (s
 	}
 	rel := &ovalRelease{fixes: map[string][]ovalFix{}}
 	for _, f := range cf.Fixes {
-		rel.fixes[f.Package] = append(rel.fixes[f.Package], ovalFix{Package: f.Package, Fixed: f.Fixed, Module: f.Module, Arch: f.Arch, Variant: f.Variant, adv: adv(f.Adv)})
+		rel.fixes[f.Package] = append(rel.fixes[f.Package], ovalFix{Package: f.Package, Fixed: f.Fixed, Module: f.Module, Arch: f.Arch, Variant: f.Variant, Pro: f.Pro, adv: adv(f.Adv)})
 	}
 	for _, k := range cf.Kernels {
 		re, err := regexp.Compile(k.Pattern)
@@ -98,7 +100,7 @@ func tryLoadOVALCache(cachePath string, sig fileSignature, warn func(string)) (s
 			warn(fmt.Sprintf("oval cache: %s is corrupt, rebuilding: %v", cachePath, err))
 			return "", nil
 		}
-		rel.kernels = append(rel.kernels, ovalKernelFix{Flavour: k.Flavour, Pattern: re, Fixed: k.Fixed, adv: adv(k.Adv)})
+		rel.kernels = append(rel.kernels, ovalKernelFix{Flavour: k.Flavour, Pattern: re, Fixed: k.Fixed, Pro: k.Pro, adv: adv(k.Adv)})
 	}
 	return cf.Key, rel
 }
@@ -119,11 +121,11 @@ func writeOVALCache(cachePath string, sig fileSignature, key string, rel *ovalRe
 	}
 	for _, fixes := range rel.fixes {
 		for _, f := range fixes {
-			cf.Fixes = append(cf.Fixes, ovalCachedFix{Package: f.Package, Fixed: f.Fixed, Module: f.Module, Arch: f.Arch, Variant: f.Variant, Adv: index(f.adv)})
+			cf.Fixes = append(cf.Fixes, ovalCachedFix{Package: f.Package, Fixed: f.Fixed, Module: f.Module, Arch: f.Arch, Variant: f.Variant, Pro: f.Pro, Adv: index(f.adv)})
 		}
 	}
 	for _, k := range rel.kernels {
-		cf.Kernels = append(cf.Kernels, ovalCachedKernel{Flavour: k.Flavour, Pattern: k.Pattern.String(), Fixed: k.Fixed, Adv: index(k.adv)})
+		cf.Kernels = append(cf.Kernels, ovalCachedKernel{Flavour: k.Flavour, Pattern: k.Pattern.String(), Fixed: k.Fixed, Pro: k.Pro, Adv: index(k.adv)})
 	}
 	raw, err := json.Marshal(cf)
 	if err != nil {

@@ -116,7 +116,7 @@ var builtin = []Probe{
 	// only Docker Hub image found earlier (linuxmintd/mint22-amd64, Mint's
 	// own CI build chroot, which reports the underlying Ubuntu instead),
 	// this is genuinely Mint's own identity.
-	osReleaseFamilyProbe{product: "linuxmint", summary: "Linux Mint", resolver: ResolverRef{Type: "endoflife", ID: "linuxmint"}, match: osReleaseIDEquals("linuxmint"), packages: packagesDpkgBinary},
+	osReleaseFamilyProbe{product: "linuxmint", summary: "Linux Mint", resolver: ResolverRef{Type: "endoflife", ID: "linuxmint"}, match: osReleaseIDEquals("linuxmint"), packages: packagesDpkgOrigins},
 	logstashProbe{},
 	// Verified live via sw_vers over SSH against a real Mac (macOS 15.4).
 	macosProbe{},
@@ -303,6 +303,19 @@ func Get(product string) (Probe, error) {
 		return nil, fmt.Errorf("unknown product %q; run `enodia products` to list what is supported", product)
 	}
 	return p, nil
+}
+
+// ResolverFor returns the lifecycle calendar to judge o by: the one its probe
+// picked for this observation, else the product's default. Zero if neither
+// exists.
+func ResolverFor(o Observation) ResolverRef {
+	if o.Resolver != nil {
+		return *o.Resolver
+	}
+	if p, err := Get(o.Product); err == nil {
+		return p.Meta().DefaultResolver
+	}
+	return ResolverRef{}
 }
 
 // Products lists every supported product id, sorted.

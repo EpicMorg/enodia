@@ -26,6 +26,9 @@ type PackageQuery struct {
 	// Modules is probe.Observation.Modules: an RHEL-family package's
 	// AppStream module stream ("nodejs:20"), for modular packages only.
 	Modules map[string]string
+	// Origins is probe.Observation.Origins: who built each package that
+	// isn't the distribution's own.
+	Origins map[string]string
 	Extra   map[string]string
 }
 
@@ -36,6 +39,9 @@ type PackageQuery struct {
 // rocky-linux against their vendor's OVAL (D43), as are astra-linux and
 // redos (D46); alpine-linux against Alpine's secdb (D44). Every other product, or one whose release has no
 // data loaded, gets nil.
+//
+// A package from q.Origins is never matched: the distribution's data
+// doesn't describe it, whatever its name. UncoveredPackages lists those.
 //
 // One Finding per package, not per CVE: confirmed live, a trixie host one
 // kernel update behind has 1314 fixed-but-not-installed kernel CVEs, and
@@ -63,6 +69,46 @@ func (idx *Index) LookupPackages(q PackageQuery) []Finding {
 	return nil
 }
 
+// UncoveredPackage is an installed package no loaded data speaks for.
+type UncoveredPackage struct {
+	Package string `json:"package"`
+	Version string `json:"version"`
+	Origin  string `json:"origin"` // who built it, see probe.Observation.Origins
+}
+
+// UncoveredPackages returns the third-party packages LookupPackages left
+// out, so that "not checked" isn't mistaken for "no CVEs". Nil when q's
+// release has no data loaded: then no package on the host was checked.
+//
+// A distribution package its feed doesn't name is not in here. The feeds
+// list only packages that ever had a fix, so absence there is the normal
+// state of a clean package.
+func (idx *Index) UncoveredPackages(q PackageQuery) []UncoveredPackage {
+	if idx == nil {
+		return nil
+	}
+	switch q.Product {
+	case "debian":
+		if idx.debian[q.Extra["codename"]] == nil {
+			return nil
+		}
+	default:
+		if product, release, _ := ovalTarget(q); idx.oval[ovalReleaseKey(product, release)] == nil {
+			return nil
+		}
+	}
+	var out []UncoveredPackage
+	for _, pkg := range slices.Sorted(maps.Keys(q.Origins)) {
+		if q.Product == "debian" && pkg == "linux" {
+			continue // matched by the running kernel, see lookupDebian
+		}
+		if have, ok := q.Packages[pkg]; ok {
+			out = append(out, UncoveredPackage{Package: pkg, Version: have, Origin: q.Origins[pkg]})
+		}
+	}
+	return out
+}
+
 // packageAggregate folds every missing fix for one package into one
 // Finding.
 type packageAggregate struct {
@@ -73,12 +119,43 @@ type packageAggregate struct {
 	fixed      string
 	severity   string
 	newest     *ovalAdvisory // the advisory carrying the newest fix
+	pro        bool          // some fix needs Ubuntu Pro
+	free       string        // the newest fix that doesn't, set by addOVAL only
+	perCVE     map[string]packageCVE
 }
 
-func (a *packageAggregate) add(fixed, severity string, adv *ovalAdvisory, cves ...string) {
-	a.cves = append(a.cves, cves...)
+// addOVAL is add for a fix that may need Ubuntu Pro.
+func (a *packageAggregate) addOVAL(fixed string, pro bool, adv *ovalAdvisory) {
+	a.addFix(fixed, adv.Severity, !pro, adv)
+	if pro {
+		a.pro = true
+	} else if a.free == "" || a.cmp(fixed, a.free) > 0 {
+		a.free = fixed
+	}
+}
+
+func (a *packageAggregate) add(fixed, severity string, cves ...string) {
+	a.addFix(fixed, severity, true, nil, cves...)
+}
+
+func (a *packageAggregate) addFix(fixed, severity string, free bool, adv *ovalAdvisory, cves ...string) {
 	if adv != nil {
-		a.cves = append(a.cves, adv.CVEs...)
+		cves = append(cves, adv.CVEs...)
+	}
+	a.cves = append(a.cves, cves...)
+	if a.perCVE == nil {
+		a.perCVE = map[string]packageCVE{}
+	}
+	level := severityLevel(severity)
+	for _, id := range cves {
+		d := a.perCVE[id]
+		d.free = d.free || free
+		if d.severity == "" || levelRank(level) > levelRank(d.severity) {
+			d.severity = level
+		}
+		a.perCVE[id] = d
+	}
+	if adv != nil {
 		if adv.ID != "" && !slices.Contains(a.advisories, adv.ID) {
 			a.advisories = append(a.advisories, adv.ID)
 		}
@@ -108,6 +185,11 @@ func (a *packageAggregate) finding(source, pkg, installed string) (Finding, bool
 		RangeText:        "< " + a.fixed,
 		Severity:         a.severity,
 		Title:            fmt.Sprintf("%s %s: %d CVE(s) fixed in %s", pkg, installed, len(cves), a.fixed),
+		perCVE:           a.perCVE,
+	}
+	if a.pro && (a.free == "" || a.cmp(a.free, a.fixed) < 0) {
+		f.Subscription, f.FreeFixedVersion = "Ubuntu Pro", a.free
+		f.Title += " (needs Ubuntu Pro)"
 	}
 	if len(a.advisories) > 0 {
 		f.Advisories = slices.Clone(a.advisories)
@@ -177,9 +259,10 @@ func ovalVariant(installed string) string {
 	return ""
 }
 
-// lookupOVAL is LookupPackages for the OVAL-backed products.
-func (idx *Index) lookupOVAL(q PackageQuery) []Finding {
-	product, release, cmp := q.Product, q.Extra["codename"], version.CompareDebian
+// ovalTarget is which OVAL release q is matched against, and how its
+// versions compare.
+func ovalTarget(q PackageQuery) (product, release string, cmp func(a, b string) int) {
+	product, release, cmp = q.Product, q.Extra["codename"], version.CompareDebian
 	switch q.Product {
 	case "ubuntu":
 	case "linuxmint":
@@ -209,6 +292,12 @@ func (idx *Index) lookupOVAL(q PackageQuery) []Finding {
 		release, _, _ = strings.Cut(q.Version, ".")
 		cmp = version.CompareRPM
 	}
+	return product, release, cmp
+}
+
+// lookupOVAL is LookupPackages for the OVAL-backed products.
+func (idx *Index) lookupOVAL(q PackageQuery) []Finding {
+	product, release, cmp := ovalTarget(q)
 	rel := idx.oval[ovalReleaseKey(product, release)]
 	if rel == nil {
 		return nil
@@ -216,6 +305,9 @@ func (idx *Index) lookupOVAL(q PackageQuery) []Finding {
 
 	var out []Finding
 	for _, pkg := range slices.Sorted(maps.Keys(q.Packages)) {
+		if q.Origins[pkg] != "" {
+			continue
+		}
 		have := q.Packages[pkg]
 		agg := packageAggregate{cmp: cmp, rank: vendorSeverityRank}
 		for _, fix := range rel.fixes[pkg] {
@@ -229,7 +321,7 @@ func (idx *Index) lookupOVAL(q PackageQuery) []Finding {
 				continue // Oracle's Ksplice/FIPS rebuilds and the ordinary packages are fixed separately
 			}
 			if cmp(have, fix.Fixed) < 0 {
-				agg.add(fix.Fixed, fix.adv.Severity, fix.adv)
+				agg.addOVAL(fix.Fixed, fix.Pro, fix.adv)
 			}
 		}
 		if f, ok := agg.finding("oval", pkg, have); ok {
@@ -247,7 +339,7 @@ func (idx *Index) lookupOVAL(q PackageQuery) []Finding {
 				if byFlavour[k.Flavour] == nil {
 					byFlavour[k.Flavour] = &packageAggregate{cmp: cmp, rank: vendorSeverityRank}
 				}
-				byFlavour[k.Flavour].add(k.Fixed, k.adv.Severity, k.adv)
+				byFlavour[k.Flavour].addOVAL(k.Fixed, k.Pro, k.adv)
 			}
 			for _, flavour := range slices.Sorted(maps.Keys(byFlavour)) {
 				if f, ok := byFlavour[flavour].finding("oval", "kernel "+flavour+" ("+kr+")", have); ok {

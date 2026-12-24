@@ -33,7 +33,10 @@ type ovalFix struct {
 	// carries that marker ("…el9_7_fips", "…ksplice1.el9"), and those
 	// packages only to it.
 	Variant string
-	adv     *ovalAdvisory
+	// Pro is set when the fix is published only to Ubuntu Pro subscribers
+	// (Canonical's ESM archives).
+	Pro bool
+	adv *ovalAdvisory
 }
 
 // ovalKernelFix is Ubuntu's running-kernel check: a kernel flavour whose
@@ -43,6 +46,7 @@ type ovalKernelFix struct {
 	Flavour string
 	Pattern *regexp.Regexp
 	Fixed   string
+	Pro     bool // as in ovalFix
 	adv     *ovalAdvisory
 }
 
@@ -208,9 +212,11 @@ type ovalDefinition struct {
 	Class    string       `xml:"class,attr"`
 	Criteria ovalCriteria `xml:"criteria"`
 	Metadata struct {
-		Title      string   `xml:"title"`
-		Platforms  []string `xml:"affected>platform"`
-		References []struct {
+		Title     string   `xml:"title"`
+		Platforms []string `xml:"affected>platform"`
+		// Description is read for one thing only: ubuntuKernelNeedsPro.
+		Description string `xml:"description"`
+		References  []struct {
 			Source string `xml:"source,attr"`
 			RefID  string `xml:"ref_id,attr"`
 			RefURL string `xml:"ref_url,attr"`
@@ -428,6 +434,7 @@ type ovalExtractor struct {
 
 type ovalContext struct {
 	module, arch, variant string
+	kernelPro             bool // the definition's kernels are fixed for Ubuntu Pro only
 }
 
 func (x *ovalExtractor) definition(d *ovalDefinition) {
@@ -472,7 +479,29 @@ func (x *ovalExtractor) definition(d *ovalDefinition) {
 	if adv.ID == "" {
 		adv.ID = d.Metadata.Title
 	}
-	x.walk(d.Criteria, ovalContext{}, adv)
+	x.walk(d.Criteria, ovalContext{kernelPro: ubuntuKernelNeedsPro(d.Metadata.Description)}, adv)
+}
+
+// reUbuntuESMVersion is the suffix of a package rebuilt for ESM:
+// "7:6.1.1-3ubuntu5+esm1", "1.7.17-1ubuntu0.1~esm2".
+var reUbuntuESMVersion = regexp.MustCompile(`[+~]esm\d`)
+
+// ubuntuFixNeedsPro reports whether a package fix is for Ubuntu Pro only.
+// The criterion names the archive: "git source package in
+// esm-infra/bionic, is affected ...", against plain "in bionic". Neither
+// sign is enough alone, confirmed live: openjdk and python fixes in the
+// ESM archives have ordinary versions, and two of bionic's "~esm1"/"+esm1"
+// fixes name the plain archive.
+func ubuntuFixNeedsPro(comment, fixed string) bool {
+	return strings.Contains(comment, " package in esm-") || reUbuntuESMVersion.MatchString(fixed)
+}
+
+// ubuntuKernelNeedsPro is the same for kernels, whose criteria never name
+// an archive and whose versions carry no suffix. Only the notice's own
+// text tells, in Canonical's fixed phrases after each list of versions. A
+// notice with both phrases can't be split by kernel, so it isn't marked.
+func ubuntuKernelNeedsPro(description string) bool {
+	return strings.Contains(description, "Available with Ubuntu Pro") && !strings.Contains(description, "No subscription required")
 }
 
 // walk collects every package check under c. A node's own "Module X is
@@ -519,7 +548,7 @@ func (x *ovalExtractor) walk(c ovalCriteria, ctx ovalContext, adv *ovalAdvisory)
 			continue
 		}
 		for _, name := range x.objectNames(t.object) {
-			x.rel.fixes[name] = append(x.rel.fixes[name], ovalFix{Package: name, Fixed: st.value, Module: ctx.module, Arch: ctx.arch, Variant: ctx.variant, adv: adv})
+			x.rel.fixes[name] = append(x.rel.fixes[name], ovalFix{Package: name, Fixed: st.value, Module: ctx.module, Arch: ctx.arch, Variant: ctx.variant, Pro: !x.rpmFamily && ubuntuFixNeedsPro(cr.Comment, st.value), adv: adv})
 		}
 	}
 	if unameTest != nil && varTest != nil && !x.rpmFamily {
@@ -529,7 +558,7 @@ func (x *ovalExtractor) walk(c ovalCriteria, ctx ovalContext, adv *ovalAdvisory)
 			if m := reKernelFlav.FindStringSubmatch(unameTest.Comment); m != nil {
 				flavour = m[1]
 			}
-			x.rel.kernels = append(x.rel.kernels, ovalKernelFix{Flavour: flavour, Pattern: re, Fixed: fixed.value, adv: adv})
+			x.rel.kernels = append(x.rel.kernels, ovalKernelFix{Flavour: flavour, Pattern: re, Fixed: fixed.value, Pro: ctx.kernelPro, adv: adv})
 		}
 	}
 	for _, sub := range c.Criteria {

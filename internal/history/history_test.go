@@ -194,3 +194,29 @@ func dateFlag(s string) *resolver.Flag {
 	}
 	return &resolver.Flag{Bool: true, IsDate: true, Date: tm}
 }
+
+// refSource answers with a different calendar per product slug.
+type refSource map[string][]resolver.Cycle
+
+func (s refSource) Fetch(_ context.Context, ref probe.ResolverRef) ([]resolver.Cycle, error) {
+	return s[ref.ID], nil
+}
+
+func TestBuildHonoursTheObservationsOwnResolver(t *testing.T) {
+	dir := t.TempDir()
+	writeInventory(t, dir, "day1.jsonl", `{"kind":"inventory","schemaVersion":1,"collectedAt":"2026-06-01T00:00:00Z","tool":"test"}
+{"kind":"observation","id":"x","product":"sonarqube","version":"25.1","normalized":"25.1","collectedAt":"2026-06-01T00:00:00Z","resolver":{"type":"endoflife","id":"sonarqube-community"}}
+`)
+	files, err := LoadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res := &resolver.Resolver{Sources: map[string]resolver.Source{"endoflife": refSource{
+		"sonarqube-server":    {{Cycle: "25.1", Latest: "25.1", EOL: dateFlag("2027-01-01")}},
+		"sonarqube-community": {{Cycle: "25.1", Latest: "25.1", EOL: dateFlag("2026-02-01")}},
+	}}}
+	got := Build(context.Background(), files, res, evaluate.Policy{})[0].Points[0].Assessment.Lifecycle
+	if got != evaluate.LifecycleEOL {
+		t.Fatalf("got %v, want eol from the sonarqube-community calendar", got)
+	}
+}

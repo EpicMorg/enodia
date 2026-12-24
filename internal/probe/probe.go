@@ -136,6 +136,7 @@ type ParserSpec struct {
 type Target struct {
 	ID      string // stable across renames; metrics and history key off this
 	Name    string // display name
+	Owner   string // the team responsible for it, "" when config names none
 	Product string
 	Address string // as written by the user; each probe parses it itself
 
@@ -173,6 +174,7 @@ type Observation struct {
 	Kind    string `json:"kind"` // always "observation"
 	ID      string `json:"id"`
 	Name    string `json:"name"`
+	Owner   string `json:"owner,omitempty"` // from config, see Target.Owner
 	Product string `json:"product,omitempty"`
 
 	Version    string `json:"version,omitempty"`    // exactly as the service reported it
@@ -198,6 +200,13 @@ type Observation struct {
 	// is only matched against its own stream's. Absent for non-modular
 	// packages, and nil everywhere else.
 	Modules map[string]string `json:"modules,omitempty"`
+
+	// Origins is, for the Packages that were not built by the distribution
+	// itself, who did: the apt repository's Origin ("nginx") or the rpm
+	// VENDOR ("Fedora Project" for EPEL). The distribution's security data
+	// says nothing about these. A package whose origin the host couldn't
+	// tell is not in here.
+	Origins map[string]string `json:"origins,omitempty"`
 
 	// Resolver overrides Meta().DefaultResolver for this one observation.
 	// Nil means "use the product's static default" — almost every probe

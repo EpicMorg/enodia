@@ -3,9 +3,12 @@
 package render
 
 import (
+	"fmt"
 	"io"
 	"strings"
+	"time"
 
+	"github.com/EpicMorg/enodia/internal/cve"
 	"github.com/EpicMorg/enodia/internal/evaluate"
 )
 
@@ -24,7 +27,7 @@ func Prometheus(w io.Writer, r Report) error {
 
 	metricHeader(ew, "enodia_target_info", "Static metadata about one probed target.")
 	for _, a := range r.Assessments {
-		ew.printf("enodia_target_info{id=%s,product=%s} 1\n", label(a.ID), label(a.Product))
+		ew.printf("enodia_target_info{id=%s,product=%s,owner=%s} 1\n", label(a.ID), label(a.Product), label(a.Owner))
 	}
 
 	metricHeader(ew, "enodia_patch_status", "Patch axis (D6); 1 marks the target's current state.")
@@ -61,7 +64,74 @@ func Prometheus(w io.Writer, r Report) error {
 		}
 	}
 
+	metricHeader(ew, "enodia_probe_success", "Whether the target answered the last collection.")
+	for _, a := range r.Assessments {
+		switch a.Reason {
+		case evaluate.ReasonSkipped: // no credentials for it here: never tried
+		case evaluate.ReasonProbeFailed:
+			ew.printf("enodia_probe_success{id=%s} 0\n", label(a.ID))
+		default:
+			ew.printf("enodia_probe_success{id=%s} 1\n", label(a.ID))
+		}
+	}
+
+	metricHeader(ew, "enodia_last_success_timestamp_seconds", "Unix time the target last answered, if known.")
+	for _, a := range r.Assessments {
+		if !a.LastSuccess.IsZero() {
+			ew.printf("enodia_last_success_timestamp_seconds{id=%s} %d\n", label(a.ID), a.LastSuccess.Unix())
+		}
+	}
+
+	prometheusCVEs(ew, r.Assessments)
 	return ew.err
+}
+
+// prometheusCVEs writes how many CVEs are open on each target and since
+// when. Every combination a target can have is written, zeros included, so
+// that a fixed CVE is a 0 and not a vanished series; a scope there is no
+// data to check in is left out, as its 0 would read as "clean".
+func prometheusCVEs(ew *errWriter, assessments []evaluate.Assessment) {
+	type key struct{ scope, severity, fix string }
+	type group struct {
+		labels string
+		count  int
+		oldest time.Time
+	}
+	var groups []group
+	for _, a := range assessments {
+		found := map[key]group{}
+		for _, c := range a.OpenCVEs {
+			k := key{c.Scope, c.Severity, c.Fix}
+			g := found[k]
+			g.count++
+			if g.oldest.IsZero() || c.FirstSeen.Before(g.oldest) {
+				g.oldest = c.FirstSeen
+			}
+			found[k] = g
+		}
+		for _, scope := range a.CVEScopes {
+			for _, severity := range cve.Levels {
+				for _, fix := range cve.FixStates(a.Product, scope) {
+					g := found[key{scope, severity, fix}]
+					g.labels = fmt.Sprintf("id=%s,owner=%s,scope=%s,severity=%s,fix=%s",
+						label(a.ID), label(a.Owner), label(scope), label(severity), label(fix))
+					groups = append(groups, g)
+				}
+			}
+		}
+	}
+
+	metricHeader(ew, "enodia_cves", "Distinct CVEs open on the target.")
+	for _, g := range groups {
+		ew.printf("enodia_cves{%s} %d\n", g.labels, g.count)
+	}
+	metricHeader(ew, "enodia_cve_oldest_seen_timestamp_seconds",
+		"Unix time the longest-open of these CVEs was first seen; needs --state.")
+	for _, g := range groups {
+		if g.count > 0 && !g.oldest.IsZero() {
+			ew.printf("enodia_cve_oldest_seen_timestamp_seconds{%s} %d\n", g.labels, g.oldest.Unix())
+		}
+	}
 }
 
 func metricHeader(ew *errWriter, name, help string) {

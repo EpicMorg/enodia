@@ -93,7 +93,7 @@ func (p osReleaseFamilyProbe) Probe(ctx context.Context, t Target) (Observation,
 	if p.packages != packagesNone {
 		h := parsePackagesOutput(p.packages, out)
 		h.extra(obs.Extra)
-		obs.Packages, obs.Modules = h.packages, h.modules
+		obs.Packages, obs.Modules, obs.Origins = h.packages, h.modules, h.origins
 		if c := fields["UBUNTU_CODENAME"]; c != "" {
 			obs.Extra["codename"] = c // Linux Mint: its Ubuntu base, whose OVAL it's matched against
 		}

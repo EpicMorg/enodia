@@ -239,3 +239,36 @@ func TestRunExportCmdWritesToFile(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 }
+
+// Two separate runs share one state file: the second, where the target
+// doesn't answer, still knows when it last did.
+func TestRunExportCmdPrometheusState(t *testing.T) {
+	dir := t.TempDir()
+	withFakeResolver(t, fakeSource{})
+	prev := exportStateFlag
+	exportStateFlag = filepath.Join(dir, "state.json")
+	t.Cleanup(func() { exportStateFlag = prev })
+
+	export := func(collectedAt, observation string) string {
+		t.Helper()
+		inv := filepath.Join(dir, "inv.jsonl")
+		writeFile(t, inv, `{"kind":"inventory","schemaVersion":1,"collectedAt":"`+collectedAt+`","tool":"test"}
+{"kind":"observation","id":"x","owner":"billing","product":"generic","collectedAt":"`+collectedAt+`",`+observation+`}
+`)
+		setExportFlags(t, inv, "prometheus", "-")
+		cmd, stdout, _ := testCmd(t)
+		if err := runExportCmd(cmd, nil); err != nil {
+			t.Fatalf("runExportCmd: %v", err)
+		}
+		return stdout.String()
+	}
+
+	const last = `enodia_last_success_timestamp_seconds{id="x"} 1767225600`
+	if out := export("2026-01-01T00:00:00Z", `"version":"1.0"`); !strings.Contains(out, last) || !strings.Contains(out, `owner="billing"`) {
+		t.Fatalf("first run:\n%s", out)
+	}
+	out := export("2026-01-02T00:00:00Z", `"error":"timeout","errorKind":"unreachable"`)
+	if !strings.Contains(out, last) || !strings.Contains(out, `enodia_probe_success{id="x"} 0`) {
+		t.Fatalf("second run:\n%s", out)
+	}
+}

@@ -14,6 +14,7 @@ import (
 	"github.com/EpicMorg/enodia/internal/collect"
 	"github.com/EpicMorg/enodia/internal/config"
 	"github.com/EpicMorg/enodia/internal/cve"
+	"github.com/EpicMorg/enodia/internal/cvestate"
 	"github.com/EpicMorg/enodia/internal/evaluate"
 	"github.com/EpicMorg/enodia/internal/inventory"
 	"github.com/EpicMorg/enodia/internal/probe"
@@ -122,14 +123,7 @@ func assess(ctx context.Context, inv *inventory.File, policy evaluate.Policy, re
 	asOf := inv.Header.CollectedAt
 	out := make([]evaluate.Assessment, 0, len(inv.Observations))
 	for _, o := range inv.Observations {
-		var ref probe.ResolverRef
-		if p, err := probe.Get(o.Product); err == nil {
-			ref = p.Meta().DefaultResolver
-		}
-		if o.Resolver != nil {
-			ref = *o.Resolver
-		}
-
+		ref := probe.ResolverFor(o)
 		var cycles []resolver.Cycle
 		var resolveErr error
 		if ref.Type != "" {
@@ -144,12 +138,14 @@ func assess(ctx context.Context, inv *inventory.File, policy evaluate.Policy, re
 		}
 
 		var findings []cve.Finding
-		if cveProduct, cveVersion, edition, ok := cve.Subject(o.Product, o.Version, o.Extra); ok {
+		cveProduct, cveVersion, edition, ok := cve.Subject(o.Product, o.Version, o.Extra)
+		if ok {
 			findings = cveIndex.Lookup(cveProduct, cveVersion, edition)
 		}
-		findings = append(findings, cveIndex.LookupPackages(cve.PackageQuery{
-			Product: o.Product, Version: o.Version, Packages: o.Packages, Modules: o.Modules, Extra: o.Extra,
-		})...)
+		pkgQuery := cve.PackageQuery{
+			Product: o.Product, Version: o.Version, Packages: o.Packages, Modules: o.Modules, Origins: o.Origins, Extra: o.Extra,
+		}
+		findings = append(findings, cveIndex.LookupPackages(pkgQuery)...)
 
 		out = append(out, evaluate.Evaluate(evaluate.Input{
 			Observation: o,
@@ -157,6 +153,11 @@ func assess(ctx context.Context, inv *inventory.File, policy evaluate.Policy, re
 			Cycles:      cycles,
 			ResolveErr:  resolveErr,
 			CVEFindings: findings,
+
+			UncoveredPackages: cveIndex.UncoveredPackages(pkgQuery),
+
+			OpenCVEs:  cveIndex.OpenCVEs(findings),
+			CVEScopes: cveIndex.CoveredScopes(cveProduct, cveVersion, pkgQuery),
 		}, asOf, policy))
 	}
 	return out
@@ -261,6 +262,16 @@ func loadOneCVESource(
 		return load(sourcePath)
 	}
 	return loadCached(sourcePath, cacheDir, warn)
+}
+
+const stateFlagUsage = "file remembering when each CVE was first seen and what was last known about a target that doesn't answer"
+
+// openState opens the --state file, or returns nil when none was given.
+func openState(path string) (*cvestate.State, error) {
+	if path == "" {
+		return nil, nil
+	}
+	return cvestate.Open(path)
 }
 
 // worstSeverity is the max OverallSeverity across every assessment.

@@ -18,6 +18,7 @@ var (
 	serveIntervalFlag time.Duration
 	serveWarnDaysFlag int
 	serveFailOnFlag   []string
+	serveStateFlag    string
 )
 
 var serveCmd = &cobra.Command{
@@ -41,11 +42,17 @@ func init() {
 	serveCmd.Flags().IntVar(&serveWarnDaysFlag, "warn-days", 0, "warn this many days before a lifecycle boundary is reached")
 	serveCmd.Flags().StringSliceVar(&serveFailOnFlag, "fail-on", nil,
 		"escalate an axis value to a hard failure (repeatable) — reflected in the served report, not a process exit code")
+	serveCmd.Flags().StringVar(&serveStateFlag, "state", "", stateFlagUsage)
 }
 
 func runServeCmd(cmd *cobra.Command, _ []string) error {
 	policy := evaluate.Policy{WarnDays: serveWarnDaysFlag, FailOn: serveFailOnFlag}
 	res := buildResolver(cmd) // built once: its on-disk cache is meant to be reused across cycles, not rebuilt per tick
+
+	state, err := openState(serveStateFlag)
+	if err != nil {
+		return &ExitError{Code: 1, Err: err}
+	}
 
 	collector := func(ctx context.Context) (render.Report, error) {
 		// The config is reloaded fresh every cycle, so editing enodia.yaml
@@ -62,7 +69,13 @@ func runServeCmd(cmd *cobra.Command, _ []string) error {
 			return render.Report{}, err
 		}
 		assessments := assess(ctx, inv, policy, res, cveIndex)
-		return buildReport(inv, assessments), nil
+		report := buildReport(inv, assessments)
+		if state != nil {
+			if err := state.Apply(&report); err != nil {
+				warnPrinter(cmd)(err.Error())
+			}
+		}
+		return report, nil
 	}
 
 	if err := serve.Run(cmd.Context(), collector, serve.Options{

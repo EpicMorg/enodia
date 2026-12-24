@@ -134,12 +134,21 @@ type Input struct {
 	// already resolved): D30 keeps the actual version-range matching in
 	// package cve, not duplicated here.
 	CVEFindings []cve.Finding
+
+	// UncoveredPackages is what cve.Index.UncoveredPackages returned.
+	UncoveredPackages []cve.UncoveredPackage
+
+	// OpenCVEs and CVEScopes are what cve.Index.OpenCVEs and
+	// cve.Index.CoveredScopes returned.
+	OpenCVEs  []cve.OpenCVE
+	CVEScopes []string
 }
 
 // Assessment is the verdict for one target as of one point in time.
 type Assessment struct {
 	ID      string `json:"id"`
 	Name    string `json:"name,omitempty"`
+	Owner   string `json:"owner,omitempty"`
 	Product string `json:"product,omitempty"`
 
 	Patch     Patch     `json:"patch"`
@@ -158,6 +167,18 @@ type Assessment struct {
 	// OverallSeverity/the CLI's exit code is a policy question (D30 leaves
 	// it open, not decided by omission).
 	CVEs []cve.Finding `json:"cves,omitempty"`
+
+	// UncoveredPackages is the host's third-party packages, which CVEs
+	// says nothing about (see cve.Index.UncoveredPackages).
+	UncoveredPackages []cve.UncoveredPackage `json:"uncoveredPackages,omitempty"`
+
+	// The next three are for the metrics only: OpenCVEs is CVEs per
+	// distinct CVE, CVEScopes the scopes it was checked in, LastSuccess
+	// when the target last answered. With serve --state, a target that
+	// failed this time carries its last known values.
+	OpenCVEs    []cve.OpenCVE `json:"-"`
+	CVEScopes   []string      `json:"-"`
+	LastSuccess time.Time     `json:"-"`
 
 	PatchSeverity     Severity `json:"patchSeverity"`
 	LifecycleSeverity Severity `json:"lifecycleSeverity"`
@@ -182,8 +203,17 @@ func Evaluate(in Input, asOf time.Time, policy Policy) Assessment {
 	a := Assessment{
 		ID:      in.Observation.ID,
 		Name:    in.Observation.Name,
+		Owner:   in.Observation.Owner,
 		Product: in.Observation.Product,
 		CVEs:    in.CVEFindings,
+
+		UncoveredPackages: in.UncoveredPackages,
+
+		OpenCVEs:  in.OpenCVEs,
+		CVEScopes: in.CVEScopes,
+	}
+	if in.Observation.OK() {
+		a.LastSuccess = in.Observation.CollectedAt
 	}
 
 	switch {

@@ -2371,7 +2371,7 @@ is not evaluated:
 - The OS-is-installed checks: the file is already per release.
 - Package signing keys: the probe doesn't read signatures, so a
   third-party package with a distribution package's name is compared as
-  if it were the distribution's.
+  if it were the distribution's. (Changed by D74.)
 - kpatch state.
 
 The scoping conditions each come from a real case:
@@ -3421,3 +3421,189 @@ what a wrong mount looks like. Instead `cve update` now reports such a
 path as an error, telling the user to name a release or branch or drop the
 key, and exits 1.
 
+## D74 — Third-party packages are "not covered", told by origin, not by absence from the feed
+
+**Changes D42 and D43,** which compared every package by name alone. An
+nginx.org `nginx` was judged by Debian's fixes for Debian's `nginx`, and an
+EPEL package gave no finding, looking the same as a clean one.
+
+**Absence from a feed is not used as the signal.** The feeds list only
+packages that ever had a security fix, so a clean distribution package is
+usually absent too. What counts is who built the package. The probes read
+that in the same SSH command, without root, into the optional
+`Observation.Origins`, for third-party packages only:
+- **rpm:** the `VENDOR` tag. Read live: EPEL is "Fedora Project", nginx.org
+  "NGINX Packaging", Remi "Remi's RPM repository", and each RHEL-family
+  distribution has its own. Those five are one set, because a migrated host
+  keeps the old distribution's rebuilds.
+- **dpkg:** the package itself doesn't say (no `Origin` field, and Debian
+  maintainers are individuals), so `apt-cache policy` tells which repository
+  lists the installed version, and that repository's `Origin`.
+
+**Unknown origin stays matched.** Ubuntu's archive keeps only the newest
+update, so an outdated distribution package is listed by no repository:
+11 packages of a real ubuntu:24.04 image. Those are the very packages with
+missing fixes. The same goes for a host without apt lists.
+
+**Internal mirrors.** Any repository offering `libc6` counts as the
+distribution, whatever its `Origin`. If none does, or an rpm host's `glibc`
+has an unknown vendor, no package is called third-party.
+
+**Cost.** `apt-cache policy` took about 2s for 1990 packages on a real
+host. The SSH session has one deadline (10s by default), so the calls are
+capped at 6s together: a slow host loses origins, not its version.
+
+**Known limits:**
+- Astra Linux, RED OS and Alpine are unchanged. Their origin values were not
+  checked on real hosts.
+- A third-party package whose installed version is gone from its repository,
+  or a `.deb` installed by hand, has no known origin and is still matched.
+- A mirror split by its own `Origin` values, with `libc6` in only some of
+  them, has the rest counted as third-party. They show as not covered.
+
+## D75 — Ubuntu fixes that need Ubuntu Pro are marked, not dropped
+
+**Extends D43.** Canonical's OVAL lists fixes from its ESM archives next to
+ordinary ones, with nothing in the criteria about a subscription. A host
+without Ubuntu Pro was told to install a version `apt` can't offer it. The
+host really is vulnerable, so the finding stays and says what it needs.
+
+**Three signs, all needed.** Checked on the full noble, jammy, focal and
+bionic files:
+- **The archive in the criterion's comment** ("git source package in
+  esm-infra/bionic") covers most packages. 93 of these fixes, openjdk and
+  python among them, have ordinary versions, so the suffix alone misses them.
+- **The `+esm1` / `~esm1` version suffix** covers two bionic fixes whose
+  comment names the plain archive.
+- **The notice's text, for kernels.** Their criteria name no archive and
+  their versions have no suffix: 672 kernel checks in bionic and 538 in focal
+  are Pro-only by "Available with Ubuntu Pro" alone. A notice that also says
+  "No subscription required" is not marked.
+
+**Both versions are kept.** A finding is one package with every missing fix
+(D42), and its newest fix may be the Pro one while an older one is free.
+`FixedVersion` stays the version that closes everything, `Subscription` names
+what it needs, and `FreeFixedVersion` is the newest missing fix available
+without it. When an ordinary update is the newest, nothing is marked.
+
+**Known limit:** the probe doesn't read whether the host is attached to Pro,
+so the mark appears on attached hosts too.
+
+## D76 — Rollbacks are shown by `history`, not by the drift view
+
+**The drift view can't see one.** It compares one inventory with the
+vendor's latest release, so a rolled-back target only looks "behind". A
+rollback needs two snapshots, which is what `history` reads.
+
+**Each point is compared with the target's last known version.** Failed
+probes in between are skipped, since a service is often down around the very
+moment it is rolled back. A target whose product changed under the same id
+starts over. The severity is not touched: a rollback is a fact about the
+past, not a state to fix (D6, D7).
+
+**Only a certain rollback is called one.** These are `changed` instead:
+- a git commit as the version (posthog, D59);
+- another program behind the same probe (OpenSSH, then Dropbear);
+- the same numbers with a different suffix (9.6p1, 9.6p2);
+- a less precise reading of the same release (13.6, then 13), which is what
+  an unreadable `/etc/debian_version` gives.
+
+**Packages use their package manager's own order** (dpkg, rpm, apk), and only
+rollbacks are listed: upgrades are the normal state and run to hundreds.
+Debian's `linux` is the running kernel, as in D42. When the OS release itself
+went back, its packages are not listed one by one.
+
+**Known limit:** a rollback that happened and was undone between two
+snapshots leaves no trace.
+
+## D77 — Service CVEs are not filtered by architecture
+
+**The idea** was to read the CPE `target_hw` field and BDU's `<platform>`,
+and drop a service CVE that the source ties to another architecture.
+
+**The sources don't carry the data.** Measured on the full NVD (2002-2026)
+and BDU exports of late October 2026, counting only products enodia maps:
+
+| | NVD | BDU |
+|---|---|---|
+| CVEs / records | 15,020 | 4,680 |
+| with an architecture | 1 | 231 |
+| naming only one | 1 | 1 |
+
+- NVD's one tag is a typo, `x84`, on Redis CVE-2021-32625. An exact
+  comparison would hide that CVE on every host.
+- BDU's 231 are all macOS and FortiOS records from 2015-2017. All but one
+  list 32-bit and 64-bit together, so they exclude nothing.
+
+**Architecture-bound CVEs exist, but only the prose says so.** A search of
+NVD descriptions finds about a dozen, such as CVE-2026-27784 (nginx),
+CVE-2022-22721 (Apache) and CVE-2026-14677 (PostgreSQL), all 32-bit only and
+none of them tagged. Guessing it from the text could hide a real
+vulnerability, for the sake of a dozen cases in 15,000.
+
+**Packages are not affected:** Oracle's OVAL does state the architecture, and
+that filter stays.
+
+## D78 — CVE metrics, and a state file for their dates
+
+**enodia publishes, the monitoring alerts.** Delivery, escalation,
+acknowledgement and maintenance windows already exist in Zabbix and
+Alertmanager. enodia gives them counts, an owner and a date; the thresholds
+(such as 7 days for critical) stay on their side.
+
+**Counts, not one series per CVE.** A host one kernel behind has over a
+thousand. The list itself stays in the report.
+
+**Package and service CVEs are separate series** (`scope`). The service axis
+can't see backports, so alerting on the sum would page people for CVEs the
+distribution has already fixed.
+
+**Severity on Debian comes from NVD first.** Of the 48,355 fixed entries the
+tracker had for bookworm in October 2026, 88% carry no urgency, 0.3% are
+"high", and there is no "critical", so an alert on critical and high would
+almost never fire. NVD rates 92% of the same CVEs. Other distributions keep
+their own rating (Red Hat's Important counts as high), with NVD filling gaps.
+What nobody rates is `unknown`, never dropped. For this the NVD index now
+keeps the level of every CVE, not only those of mapped products.
+
+**Zero, absent and stale are three different things:**
+- checked and clean: every combination is written as 0;
+- nothing to check against (no feed, an unknown release, no package list): no
+  series;
+- the target didn't answer: its last known numbers, with
+  `enodia_probe_success` 0. Otherwise an outage would close the alert.
+
+**The state file is optional and explicit** (`--state`, for `serve` and
+`export`). It is the first thing enodia keeps that can't be rebuilt, so:
+- a corrupt or unwritable file is an error at start, not a silent reset;
+- it is replaced in one step, and an inventory older than the last one
+  applied is refused;
+- a CVE that disappears and comes back starts a new date, but one that is
+  hidden because its feed was missing for a run keeps the old one.
+
+`export` has the flag so that a static site needs no `serve` next to it, which
+would collect from the whole fleet a second time.
+
+## D79 — Alerts ship as a Zabbix template and Prometheus rules, not a webhook
+
+**No webhook.** It would need its own memory of what was sent, retries and
+acknowledgement: a small monitoring system next to the real one, which
+already sends webhooks.
+
+**Two Zabbix files, not three.** Exports of one template from real 6.0, 7.0
+and 8.0 servers were compared. 7.0 and 8.0 differ only in how the file is
+written, and 8.0 imports the 7.0 one. 6.0 differs in one thing that matters:
+from 7.0 on, a target gone from enodia.yaml is disabled at once and kept for 7
+days, while 6.0 can only delete it, so there its problems stay for a day.
+
+**One Zabbix host holds every target.** The metrics are one page, read once;
+everything else is cut from it.
+
+**An overdue CVE replaces the plain alert rather than adding to it**, and a
+stopped collection is one alert, not one per target. This is why the 36 hours
+for "nothing answers" must stay below the 2 days for one target.
+
+**Tests.** The rules have promtool tests, run in CI. The template was checked
+by hand on all three versions with a fake metrics page: open, overdue and
+fixed CVEs, a removed target, one that never answered, stopped collection and
+a page that is gone.

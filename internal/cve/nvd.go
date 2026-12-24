@@ -99,7 +99,10 @@ func LoadNVD(path string) (*Index, error) {
 	if err != nil {
 		return nil, err
 	}
+	return loadNVDFiles(files)
+}
 
+func loadNVDFiles(files []string) (*Index, error) {
 	cpeToProduct := make(map[cpeName]string, len(productCPENames)*2)
 	for product, names := range productCPENames {
 		for _, n := range names {
@@ -108,11 +111,13 @@ func LoadNVD(path string) (*Index, error) {
 	}
 
 	idx := &Index{byProduct: make(map[string][]Finding)}
+	rated := ratingSet{}
 	for _, f := range files {
-		if err := loadNVDFile(f, idx, cpeToProduct); err != nil {
+		if err := loadNVDFile(f, idx, cpeToProduct, rated); err != nil {
 			return nil, err
 		}
 	}
+	idx.ratings = rated.sorted()
 	return idx, nil
 }
 
@@ -150,7 +155,7 @@ func resolveNVDFiles(path string) ([]string, error) {
 	return files, nil
 }
 
-func loadNVDFile(path string, idx *Index, cpeToProduct map[cpeName]string) error {
+func loadNVDFile(path string, idx *Index, cpeToProduct map[cpeName]string, rated ratingSet) error {
 	r, cleanup, err := openNVDSource(path)
 	if err != nil {
 		return err
@@ -158,7 +163,7 @@ func loadNVDFile(path string, idx *Index, cpeToProduct map[cpeName]string) error
 	defer cleanup()
 
 	dec := json.NewDecoder(r)
-	if err := decodeNVDStream(dec, idx, cpeToProduct); err != nil {
+	if err := decodeNVDStream(dec, idx, cpeToProduct, rated); err != nil {
 		return fmt.Errorf("parsing %s: %w", path, err)
 	}
 	return nil
@@ -167,7 +172,7 @@ func loadNVDFile(path string, idx *Index, cpeToProduct map[cpeName]string) error
 // decodeNVDStream walks path's top-level JSON object looking for the
 // "vulnerabilities" key (present exactly once, before any per-CVE data),
 // then decodes that array one element at a time.
-func decodeNVDStream(dec *json.Decoder, idx *Index, cpeToProduct map[cpeName]string) error {
+func decodeNVDStream(dec *json.Decoder, idx *Index, cpeToProduct map[cpeName]string, rated ratingSet) error {
 	for {
 		tok, err := dec.Token()
 		if errors.Is(err, io.EOF) {
@@ -194,6 +199,9 @@ func decodeNVDStream(dec *json.Decoder, idx *Index, cpeToProduct map[cpeName]str
 				return err
 			}
 			indexNVDVuln(idx, item.CVE, cpeToProduct)
+			if rating, ok := nvdCVSS(item.CVE.Metrics); ok && item.CVE.VulnStatus != "Rejected" {
+				rated.add(item.CVE.ID, rating.severity)
+			}
 		}
 		_, err = dec.Token() // the closing ']'
 		return err

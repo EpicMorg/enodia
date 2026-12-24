@@ -1,0 +1,359 @@
+<?xml version='1.0' encoding='utf-8'?>
+<oval_definitions xmlns="http://oval.mitre.org/XMLSchema/oval-definitions-5" xmlns:ns2="http://oval.mitre.org/XMLSchema/oval-common-5" xmlns:ns3="http://oval.mitre.org/XMLSchema/oval-definitions-5#unix" xmlns:ns4="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" xmlns:ns5="http://oval.mitre.org/XMLSchema/oval-definitions-5#linux" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://oval.mitre.org/XMLSchema/oval-common-5 oval-common-schema.xsd   http://oval.mitre.org/XMLSchema/oval-definitions-5 oval-definitions-schema.xsd   http://oval.mitre.org/XMLSchema/oval-definitions-5#independent independent-definitions-schema.xsd   http://oval.mitre.org/XMLSchema/oval-definitions-5#unix unix-definitions-schema.xsd  http://oval.mitre.org/XMLSchema/oval-definitions-5#linux linux-definitions-schema.xsd">
+  <generator>
+    <ns2:product_name>Canonical OVAL Generator</ns2:product_name>
+    <ns2:product_version>2</ns2:product_version>
+    <ns2:schema_version>5.11.1</ns2:schema_version>
+    <ns2:timestamp>2026-12-23T19:12:38</ns2:timestamp>
+  </generator>
+  <definitions>
+    <definition id="oval:com.ubuntu.focal:def:754410000000" class="patch" version="1">
+      <metadata>
+        <title>USN-7544-1 -- Setuptools vulnerability</title>
+        <affected family="unix">
+          <platform>Ubuntu 20.04 LTS</platform>
+        </affected>
+        <reference source="USN" ref_id="USN-7544-1" ref_url="https://ubuntu.com/security/notices/USN-7544-1" />
+        <reference source="CVE" ref_id="CVE-2025-47273" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-47273" />
+        <description>It was discovered that setuptools did not properly sanitize paths. An attacker could possibly use this issue to write files to arbitrary locations on the filesystem.   Update Instructions:  Run `sudo pro fix USN-7544-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  python3-pkg-resources - 45.2.0-1ubuntu0.3 python3-setuptools - 45.2.0-1ubuntu0.3 No subscription required  Update Instructions:  Run `sudo pro fix USN-7544-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  pypy-pkg-resources - 44.0.0-2ubuntu0.1+esm2 pypy-setuptools - 44.0.0-2ubuntu0.1+esm2 python-pkg-resources - 44.0.0-2ubuntu0.1+esm2 python-setuptools - 44.0.0-2ubuntu0.1+esm2 Available with Ubuntu Pro: https://ubuntu.com/pro</description>
+        <advisory from="security@ubuntu.com">
+          <severity>Medium</severity>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <issued date="2025-05-28T19:34:54Z" />
+          <cve href="https://ubuntu.com/security/CVE-2025-47273" priority="medium" public="20250517" cvss_score="8.8" cvss_vector="CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="7544-1,8010-1">CVE-2025-47273</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.focal:def:100" comment="Ubuntu 20.04 LTS (focal) is installed" />
+        <criteria operator="OR">
+          <criterion test_ref="oval:com.ubuntu.focal:tst:754410000000" comment="setuptools source package in focal, is affected and has been fixed (note: '45.2.0-1ubuntu0.3')." />
+          <criterion test_ref="oval:com.ubuntu.focal:tst:754410000010" comment="python-setuptools source package in esm-apps/focal, is affected and has been fixed (note: '44.0.0-2ubuntu0.1+esm2')." />
+        </criteria>
+      </criteria>
+    </definition>
+    <definition id="oval:com.ubuntu.focal:def:758510000000" class="patch" version="1">
+      <metadata>
+        <title>USN-7585-1 -- Linux kernel vulnerabilities</title>
+        <affected family="unix">
+          <platform>Ubuntu 20.04 LTS</platform>
+        </affected>
+        <reference source="USN" ref_id="USN-7585-1" ref_url="https://ubuntu.com/security/notices/USN-7585-1" />
+        <reference source="CVE" ref_id="CVE-2021-47211" ref_url="https://www.cve.org/CVERecord?id=CVE-2021-47211" />
+        <reference source="CVE" ref_id="CVE-2022-49636" ref_url="https://www.cve.org/CVERecord?id=CVE-2022-49636" />
+        <reference source="CVE" ref_id="CVE-2023-53034" ref_url="https://www.cve.org/CVERecord?id=CVE-2023-53034" />
+        <reference source="CVE" ref_id="CVE-2024-53168" ref_url="https://www.cve.org/CVERecord?id=CVE-2024-53168" />
+        <reference source="CVE" ref_id="CVE-2024-56551" ref_url="https://www.cve.org/CVERecord?id=CVE-2024-56551" />
+        <reference source="CVE" ref_id="CVE-2024-58093" ref_url="https://www.cve.org/CVERecord?id=CVE-2024-58093" />
+        <reference source="CVE" ref_id="CVE-2025-2312" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-2312" />
+        <reference source="CVE" ref_id="CVE-2025-21956" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-21956" />
+        <reference source="CVE" ref_id="CVE-2025-21957" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-21957" />
+        <reference source="CVE" ref_id="CVE-2025-21959" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-21959" />
+        <reference source="CVE" ref_id="CVE-2025-21991" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-21991" />
+        <reference source="CVE" ref_id="CVE-2025-21993" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-21993" />
+        <reference source="CVE" ref_id="CVE-2025-21996" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-21996" />
+        <reference source="CVE" ref_id="CVE-2025-22004" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22004" />
+        <reference source="CVE" ref_id="CVE-2025-22005" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22005" />
+        <reference source="CVE" ref_id="CVE-2025-22007" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22007" />
+        <reference source="CVE" ref_id="CVE-2025-22018" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22018" />
+        <reference source="CVE" ref_id="CVE-2025-22020" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22020" />
+        <reference source="CVE" ref_id="CVE-2025-22021" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22021" />
+        <reference source="CVE" ref_id="CVE-2025-22035" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22035" />
+        <reference source="CVE" ref_id="CVE-2025-22045" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22045" />
+        <reference source="CVE" ref_id="CVE-2025-22054" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22054" />
+        <reference source="CVE" ref_id="CVE-2025-22063" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22063" />
+        <reference source="CVE" ref_id="CVE-2025-22071" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22071" />
+        <reference source="CVE" ref_id="CVE-2025-22073" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22073" />
+        <reference source="CVE" ref_id="CVE-2025-22079" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22079" />
+        <reference source="CVE" ref_id="CVE-2025-22086" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-22086" />
+        <reference source="CVE" ref_id="CVE-2025-23136" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-23136" />
+        <reference source="CVE" ref_id="CVE-2025-37937" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-37937" />
+        <reference source="CVE" ref_id="CVE-2025-38637" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-38637" />
+        <reference source="CVE" ref_id="CVE-2025-39735" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-39735" />
+        <description>It was discovered that the CIFS network file system implementation in the Linux kernel did not properly verify the target namespace when handling upcalls. An attacker could use this to expose sensitive information. (CVE-2025-2312)  Several security issues were discovered in the Linux kernel. An attacker could possibly use these to compromise the system. This update corrects flaws in the following subsystems:   - PowerPC architecture;   - x86 architecture;   - iSCSI Boot Firmware Table Attributes driver;   - GPU drivers;   - HID subsystem;   - InfiniBand drivers;   - Media drivers;   - MemoryStick subsystem;   - Network drivers;   - NTB driver;   - PCI subsystem;   - SCSI subsystem;   - Thermal drivers;   - JFS file system;   - File systems infrastructure;   - Tracing infrastructure;   - 802.1Q VLAN protocol;   - Asynchronous Transfer Mode (ATM) subsystem;   - Bluetooth subsystem;   - IPv6 networking;   - Netfilter;   - Network traffic control;   - Sun RPC protocol;   - USB sound devices; (CVE-2025-22007, CVE-2025-21959, CVE-2025-22021, CVE-2025-22063, CVE-2025-22045, CVE-2024-58093, CVE-2022-49636, CVE-2025-22020, CVE-2024-53168, CVE-2025-22071, CVE-2025-39735, CVE-2025-21991, CVE-2025-21992, CVE-2025-21996, CVE-2025-22035, CVE-2023-53034, CVE-2025-22054, CVE-2025-23136, CVE-2025-22073, CVE-2024-56551, CVE-2025-22005, CVE-2025-37937, CVE-2021-47211, CVE-2025-22086, CVE-2025-21956, CVE-2025-38637, CVE-2025-22004, CVE-2025-22018, CVE-2025-22079, CVE-2025-21957, CVE-2025-21993)   Update Instructions:  Run `sudo pro fix USN-7585-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  block-modules-5.4.0-218-generic-di - 5.4.0-218.238 block-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 crypto-modules-5.4.0-218-generic-di - 5.4.0-218.238 crypto-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 dasd-extra-modules-5.4.0-218-generic-di - 5.4.0-218.238 dasd-modules-5.4.0-218-generic-di - 5.4.0-218.238 fat-modules-5.4.0-218-generic-di - 5.4.0-218.238 fat-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 fb-modules-5.4.0-218-generic-di - 5.4.0-218.238 firewire-core-modules-5.4.0-218-generic-di - 5.4.0-218.238 floppy-modules-5.4.0-218-generic-di - 5.4.0-218.238 fs-core-modules-5.4.0-218-generic-di - 5.4.0-218.238 fs-core-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 fs-secondary-modules-5.4.0-218-generic-di - 5.4.0-218.238 fs-secondary-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 input-modules-5.4.0-218-generic-di - 5.4.0-218.238 input-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 ipmi-modules-5.4.0-218-generic-di - 5.4.0-218.238 ipmi-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 kernel-image-5.4.0-218-generic-di - 5.4.0-218.238 kernel-image-5.4.0-218-generic-lpae-di - 5.4.0-218.238 linux-image-5.4.0-218-generic - 5.4.0-218.238 linux-image-5.4.0-218-generic-lpae - 5.4.0-218.238 linux-image-unsigned-5.4.0-218-generic - 5.4.0-218.238 linux-image-unsigned-5.4.0-218-lowlatency - 5.4.0-218.238 md-modules-5.4.0-218-generic-di - 5.4.0-218.238 md-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 message-modules-5.4.0-218-generic-di - 5.4.0-218.238 mouse-modules-5.4.0-218-generic-di - 5.4.0-218.238 mouse-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 multipath-modules-5.4.0-218-generic-di - 5.4.0-218.238 multipath-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 nfs-modules-5.4.0-218-generic-di - 5.4.0-218.238 nfs-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 nic-modules-5.4.0-218-generic-di - 5.4.0-218.238 nic-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 nic-pcmcia-modules-5.4.0-218-generic-di - 5.4.0-218.238 nic-shared-modules-5.4.0-218-generic-di - 5.4.0-218.238 nic-shared-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 nic-usb-modules-5.4.0-218-generic-di - 5.4.0-218.238 nic-usb-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 parport-modules-5.4.0-218-generic-di - 5.4.0-218.238 parport-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 pata-modules-5.4.0-218-generic-di - 5.4.0-218.238 pcmcia-modules-5.4.0-218-generic-di - 5.4.0-218.238 pcmcia-storage-modules-5.4.0-218-generic-di - 5.4.0-218.238 plip-modules-5.4.0-218-generic-di - 5.4.0-218.238 plip-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 ppp-modules-5.4.0-218-generic-di - 5.4.0-218.238 ppp-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 sata-modules-5.4.0-218-generic-di - 5.4.0-218.238 sata-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 scsi-modules-5.4.0-218-generic-di - 5.4.0-218.238 scsi-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 serial-modules-5.4.0-218-generic-di - 5.4.0-218.238 storage-core-modules-5.4.0-218-generic-di - 5.4.0-218.238 storage-core-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 usb-modules-5.4.0-218-generic-di - 5.4.0-218.238 usb-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 virtio-modules-5.4.0-218-generic-di - 5.4.0-218.238 vlan-modules-5.4.0-218-generic-di - 5.4.0-218.238 vlan-modules-5.4.0-218-generic-lpae-di - 5.4.0-218.238 Available with Ubuntu Pro (Infra-only): https://ubuntu.com/pro  Update Instructions:  Run `sudo pro fix USN-7585-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  linux-image-unsigned-5.4.0-1147-aws - 5.4.0-1147.157 Available with Ubuntu Pro (Infra-only): https://ubuntu.com/pro  Update Instructions:  Run `sudo pro fix USN-7585-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  linux-image-unsigned-5.4.0-1152-azure - 5.4.0-1152.159 Available with Ubuntu Pro (Infra-only): https://ubuntu.com/pro  Update Instructions:  Run `sudo pro fix USN-7585-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  linux-image-unsigned-5.4.0-1150-gcp - 5.4.0-1150.159 Available with Ubuntu Pro (Infra-only): https://ubuntu.com/pro  Update Instructions:  Run `sudo pro fix USN-7585-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  linux-image-unsigned-5.4.0-1093-ibm - 5.4.0-1093.98 Available with Ubuntu Pro (Infra-only): https://ubuntu.com/pro  Update Instructions:  Run `sudo pro fix USN-7585-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  linux-image-unsigned-5.4.0-1134-kvm - 5.4.0-1134.143 Available with Ubuntu Pro (Infra-only): https://ubuntu.com/pro  Update Instructions:  Run `sudo pro fix USN-7585-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  linux-image-unsigned-5.4.0-1145-oracle - 5.4.0-1145.155 Available with Ubuntu Pro (Infra-only): https://ubuntu.com/pro  Update Instructions:  Run `sudo pro fix USN-7585-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  linux-image-5.4.0-1065-xilinx-zynqmp - 5.4.0-1065.69 Available with Ubuntu Pro (Infra-only): https://ubuntu.com/pro</description>
+        <advisory from="security@ubuntu.com">
+          <severity>High</severity>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <issued date="2025-06-19T20:15:41Z" />
+          <cve href="https://ubuntu.com/security/CVE-2021-47211" priority="medium" public="20240410" cvss_score="5.1" cvss_vector="CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7553-1,7553-2,7554-1,7554-2,7554-3,7553-3,7553-4,7553-5,7553-6,7585-1,7585-2,7585-3,7585-4,7585-5,7585-6,7585-7,7640-1">CVE-2021-47211</cve>
+          <cve href="https://ubuntu.com/security/CVE-2022-49636" priority="low" public="20250226" cvss_score="2.0" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N" cvss_severity="low" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7602-1,7585-5,7585-6,7591-5,7585-7,7591-6,7655-1">CVE-2022-49636</cve>
+          <cve href="https://ubuntu.com/security/CVE-2023-53034" priority="low" public="20250416" cvss_score="7.1" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H" cvss_severity="high" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2023-53034</cve>
+          <cve href="https://ubuntu.com/security/CVE-2024-53168" priority="high" public="20241227" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="7276-1,7277-1,7310-1,7449-1,7450-1,7451-1,7452-1,7453-1,7449-2,7468-1,7523-1,7524-1,7550-1,7550-2,7550-3,7550-4,7553-1,7553-2,7554-1,7554-2,7554-3,7550-5,7553-3,7550-6,7553-4,7553-5,7553-6,7550-7,7585-1,7585-2,7592-1,7593-1,7598-1,7585-3,7585-4,7602-1,7585-5,7585-6,7585-7,7640-1,7655-1">CVE-2024-53168</cve>
+          <cve href="https://ubuntu.com/security/CVE-2024-56551" priority="high" public="20241227" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="7379-1,7380-1,7381-1,7382-1,7379-2,7449-1,7450-1,7451-1,7452-1,7453-1,7449-2,7468-1,7523-1,7524-1,7550-1,7550-2,7550-3,7550-4,7553-1,7553-2,7554-1,7554-2,7554-3,7550-5,7553-3,7550-6,7553-4,7553-5,7553-6,7550-7,7585-1,7585-2,7592-1,7593-1,7598-1,7585-3,7585-4,7602-1,7585-5,7585-6,7585-7,7640-1,7655-1">CVE-2024-56551</cve>
+          <cve href="https://ubuntu.com/security/CVE-2024-58093" priority="low" public="20250416" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7703-1,7703-2,7703-3,7719-1,7703-4,7737-1">CVE-2024-58093</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-2312" priority="low" public="20250325" cvss_score="5.9" cvss_vector="CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:C/C:H/I:N/A:N" cvss_severity="medium" usns="7384-1,7384-2,7448-1,7468-1,7536-1,7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7595-1,7595-2,7591-4,7585-3,7585-4,7595-3,7595-4,7602-1,7585-5,7595-5,7605-1,7606-1,7585-6,7591-5,7605-2,7628-1,7585-7,7640-1,7591-6,7653-1,7655-1">CVE-2025-2312</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-21956" priority="low" public="20250401" cvss_score="2.0" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N" cvss_severity="low" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7628-1,7585-7,7640-1,7591-6,7655-1,7764-1,7765-1,7766-1,7767-1,7779-1,7767-2,7764-2,7790-1,7800-1,7801-1,7802-1,7801-2,7809-1,7801-3">CVE-2025-21956</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-21957" priority="low" public="20250401" cvss_score="5.5" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7628-1,7585-7,7640-1,7591-6,7655-1,7764-1,7765-1,7766-1,7767-1,7779-1,7767-2,7764-2,7790-1,7800-1,7801-1,7802-1,7801-2,7809-1,7801-3">CVE-2025-21957</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-21959" priority="medium" public="20250401" cvss_score="6.9" cvss_vector="CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7628-1,7585-7,7640-1,7591-6,7655-1,7764-1,7765-1,7766-1,7767-1,7779-1,7767-2,7764-2,7790-1,7800-1,7801-1,7802-1,7801-2,7809-1,7801-3">CVE-2025-21959</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-21991" priority="low" public="20250402" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7628-1,7585-7,7640-1,7591-6,7655-1,7764-1,7765-1,7766-1,7767-1,7779-1,7767-2,7764-2,7790-1,7800-1,7801-1,7802-1,7801-2,7809-1,7801-3">CVE-2025-21991</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-21993" priority="low" public="20250402" cvss_score="7.1" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H" cvss_severity="high" usns="7445-1,7448-1,7449-1,7450-1,7451-1,7452-1,7453-1,7455-1,7455-2,7455-3,7459-1,7460-1,7449-2,7455-4,7459-2,7468-1,7455-5,7475-1,7523-1,7524-1,7585-1,7585-2,7585-3,7585-4,7585-5,7585-6,7585-7,7640-1">CVE-2025-21993</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-21996" priority="negligible" public="20250403" cvss_score="0.0" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N" cvss_severity="none" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7628-1,7585-7,7640-1,7591-6,7655-1,7764-1,7765-1,7766-1,7767-1,7779-1,7767-2,7764-2,7790-1,7800-1,7801-1,7802-1,7801-2,7809-1,7801-3">CVE-2025-21996</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22004" priority="low" public="20250403" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7628-1,7585-7,7640-1,7591-6,7655-1,7764-1,7765-1,7766-1,7767-1,7779-1,7767-2,7764-2,7790-1,7800-1,7801-1,7802-1,7801-2,7809-1,7801-3">CVE-2025-22004</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22005" priority="low" public="20250403" cvss_score="2.0" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N" cvss_severity="low" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7628-1,7585-7,7640-1,7591-6,7655-1,7764-1,7765-1,7766-1,7767-1,7779-1,7767-2,7764-2,7790-1,7800-1,7801-1,7802-1,7801-2,7809-1,7801-3">CVE-2025-22005</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22007" priority="medium" public="20250403" cvss_score="5.7" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7628-1,7585-7,7640-1,7591-6,7655-1,7764-1,7765-1,7766-1,7767-1,7779-1,7767-2,7764-2,7790-1,7800-1,7801-1,7802-1,7801-2,7809-1,7801-3">CVE-2025-22007</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22018" priority="low" public="20250416" cvss_score="5.5" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22018</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22020" priority="medium" public="20250416" cvss_score="5.4" cvss_vector="CVSS:4.0/AV:P/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22020</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22021" priority="medium" public="20250416" cvss_score="6.3" cvss_vector="CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22021</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22035" priority="low" public="20250416" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22035</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22045" priority="medium" public="20250416" cvss_score="5.8" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:L/VI:L/VA:H/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22045</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22054" priority="low" public="20250416" cvss_score="5.5" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22054</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22063" priority="medium" public="20250416" cvss_score="5.7" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22063</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22071" priority="low" public="20250416" cvss_score="2.0" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N" cvss_severity="low" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22071</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22073" priority="low" public="20250416" cvss_score="2.0" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N" cvss_severity="low" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22073</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22079" priority="high" public="20250416" cvss_score="7.2" cvss_vector="CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N" cvss_severity="high" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22079</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-22086" priority="medium" public="20250416" cvss_score="6.0" cvss_vector="CVSS:4.0/AV:A/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-22086</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-23136" priority="low" public="20250416" cvss_score="5.5" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-23136</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-37937" priority="medium" public="20250520" cvss_score="5.6" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:H/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-37937</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-38637" priority="medium" public="20250418" cvss_score="6.8" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N" cvss_severity="medium" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-38637</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-39735" priority="high" public="20250418" cvss_score="7.1" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H" cvss_severity="high" usns="7585-1,7585-2,7591-1,7591-2,7591-3,7592-1,7593-1,7594-1,7591-4,7597-1,7597-2,7598-1,7585-3,7585-4,7594-2,7602-1,7585-5,7605-1,7606-1,7585-6,7591-5,7605-2,7594-3,7628-1,7585-7,7640-1,7591-6,7655-1,7835-1,7835-2,7835-3,7835-4,7835-5,7835-6,7887-1,7887-2,7940-1,7940-2">CVE-2025-39735</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.focal:def:100" comment="Ubuntu 20.04 LTS (focal) is installed" />
+        <criteria operator="OR">
+          <criteria operator="AND">
+            <criterion test_ref="oval:com.ubuntu.focal:tst:434310000000" comment="Is kernel 'linux' running?" />
+            <criterion test_ref="oval:com.ubuntu.focal:tst:758510000000" comment="'linux' kernel in focal was vulnerable but has been fixed (note: '5.4.0-218.238')." />
+          </criteria>
+          <criteria operator="AND">
+            <criterion test_ref="oval:com.ubuntu.focal:tst:436710000010" comment="Is kernel 'linux-aws' running?" />
+            <criterion test_ref="oval:com.ubuntu.focal:tst:739210000000" comment="'linux-aws' kernel in focal was vulnerable but has been fixed (note: '5.4.0-1147.157')." />
+          </criteria>
+          <criteria operator="AND">
+            <criterion test_ref="oval:com.ubuntu.focal:tst:436710000030" comment="Is kernel 'linux-azure' running?" />
+            <criterion test_ref="oval:com.ubuntu.focal:tst:758510000010" comment="'linux-azure' kernel in focal was vulnerable but has been fixed (note: '5.4.0-1152.159')." />
+          </criteria>
+          <criteria operator="AND">
+            <criterion test_ref="oval:com.ubuntu.focal:tst:436710000050" comment="Is kernel 'linux-gcp' running?" />
+            <criterion test_ref="oval:com.ubuntu.focal:tst:749530000000" comment="'linux-gcp' kernel in focal was vulnerable but has been fixed (note: '5.4.0-1150.159')." />
+          </criteria>
+          <criteria operator="AND">
+            <criterion test_ref="oval:com.ubuntu.focal:tst:511620000010" comment="Is kernel 'linux-ibm' running?" />
+            <criterion test_ref="oval:com.ubuntu.focal:tst:572810000020" comment="'linux-ibm' kernel in focal was vulnerable but has been fixed (note: '5.4.0-1093.98')." />
+          </criteria>
+          <criteria operator="AND">
+            <criterion test_ref="oval:com.ubuntu.focal:tst:436710000060" comment="Is kernel 'linux-kvm' running?" />
+            <criterion test_ref="oval:com.ubuntu.focal:tst:692410000010" comment="'linux-kvm' kernel in focal was vulnerable but has been fixed (note: '5.4.0-1134.143')." />
+          </criteria>
+          <criteria operator="AND">
+            <criterion test_ref="oval:com.ubuntu.focal:tst:436710000070" comment="Is kernel 'linux-oracle' running?" />
+            <criterion test_ref="oval:com.ubuntu.focal:tst:729410000000" comment="'linux-oracle' kernel in focal was vulnerable but has been fixed (note: '5.4.0-1145.155')." />
+          </criteria>
+          <criteria operator="AND">
+            <criterion test_ref="oval:com.ubuntu.focal:tst:615110000000" comment="Is kernel 'linux-xilinx-zynqmp' running?" />
+            <criterion test_ref="oval:com.ubuntu.focal:tst:521010000010" comment="'linux-xilinx-zynqmp' kernel in focal was vulnerable but has been fixed (note: '5.4.0-1065.69')." />
+          </criteria>
+        </criteria>
+      </criteria>
+    </definition>
+    <definition id="oval:com.ubuntu.focal:def:767410000000" class="patch" version="1">
+      <metadata>
+        <title>USN-7674-1 -- OpenJDK 11 vulnerabilities</title>
+        <affected family="unix">
+          <platform>Ubuntu 20.04 LTS</platform>
+        </affected>
+        <reference source="USN" ref_id="USN-7674-1" ref_url="https://ubuntu.com/security/notices/USN-7674-1" />
+        <reference source="CVE" ref_id="CVE-2025-30749" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-30749" />
+        <reference source="CVE" ref_id="CVE-2025-30754" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-30754" />
+        <reference source="CVE" ref_id="CVE-2025-30761" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-30761" />
+        <reference source="CVE" ref_id="CVE-2025-50059" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-50059" />
+        <reference source="CVE" ref_id="CVE-2025-50106" ref_url="https://www.cve.org/CVERecord?id=CVE-2025-50106" />
+        <description>It was discovered that the 2D component of OpenJDK 11 did not properly manage memory under certain circumstances. An attacker could possibly use this issue to cause a denial of service or execute arbitrary code. (CVE-2025-30749, CVE-2025-50106)  VMashroor Hasan Bhuiyan discovered that the JSSE component of OpenJDK 11 did not properly manage TLS 1.3 handshakes under certain circumstances. An attacker could possibly use this issue to obtain sensitive information. (CVE-2025-30754)  Martin van Wingerden and Violeta Georgieva of Broadcom discovered that the Networking component of OpenJDK 11 did not properly manage network connections under certain circumstances. An attacker could possibly use this issue to obtain sensitive information. (CVE-2025-50059)  It was discovered that the Scripting component of OpenJDK 11 did not properly manage properties under certain circumstances. An attacker could possibly use this issue to cause a denial of service, execute arbitrary code or bypass Java sandbox restrictions. (CVE-2025-30761)  In addition to security fixes, the updated packages contain bug fixes, new features, and possibly incompatible changes.  Please see the following link for more information: https://openjdk.org/groups/vulnerability/advisories/2025-07-15  Update Instructions:  Run `sudo pro fix USN-7674-1` to fix the vulnerability. The problem can be corrected by updating your system to the following package versions:  openjdk-11-demo - 11.0.28+6-1ubuntu1~20.04.1 openjdk-11-jdk - 11.0.28+6-1ubuntu1~20.04.1 openjdk-11-jdk-headless - 11.0.28+6-1ubuntu1~20.04.1 openjdk-11-jre - 11.0.28+6-1ubuntu1~20.04.1 openjdk-11-jre-headless - 11.0.28+6-1ubuntu1~20.04.1 openjdk-11-jre-zero - 11.0.28+6-1ubuntu1~20.04.1 openjdk-11-source - 11.0.28+6-1ubuntu1~20.04.1 Available with Ubuntu Pro (Infra-only): https://ubuntu.com/pro</description>
+        <advisory from="security@ubuntu.com">
+          <severity>Medium</severity>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <issued date="2025-07-28T08:19:29Z" />
+          <cve href="https://ubuntu.com/security/CVE-2025-30749" priority="medium" public="20250715" cvss_score="8.1" cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="7669-1,7668-1,7672-1,7673-1,7667-1,7674-1,7690-1">CVE-2025-30749</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-30754" priority="medium" public="20250715" cvss_score="4.8" cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N" cvss_severity="medium" usns="7669-1,7668-1,7672-1,7673-1,7667-1,7674-1,7690-1">CVE-2025-30754</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-30761" priority="medium" public="20250715" cvss_score="5.9" cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N" cvss_severity="medium" usns="7667-1,7674-1">CVE-2025-30761</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-50059" priority="medium" public="20250715" cvss_score="8.6" cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N" cvss_severity="high" usns="7669-1,7668-1,7672-1,7673-1,7674-1,7690-1">CVE-2025-50059</cve>
+          <cve href="https://ubuntu.com/security/CVE-2025-50106" priority="medium" public="20250715" cvss_score="8.1" cvss_vector="CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="7669-1,7668-1,7672-1,7673-1,7667-1,7674-1,7690-1">CVE-2025-50106</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.focal:def:100" comment="Ubuntu 20.04 LTS (focal) is installed" />
+        <criterion test_ref="oval:com.ubuntu.focal:tst:767410000000" comment="openjdk-lts source package in esm-infra/focal, is affected and has been fixed (note: '11.0.28+6-1ubuntu1~20.04.1')." />
+      </criteria>
+    </definition>
+    </definitions>
+  <tests>
+    <ns3:uname_test id="oval:com.ubuntu.focal:tst:434310000000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is kernel 'linux' running?">
+      <ns3:object object_ref="oval:com.ubuntu.focal:obj:200" />
+      <ns3:state state_ref="oval:com.ubuntu.focal:ste:434310000000" />
+    </ns3:uname_test>
+    <ns3:uname_test id="oval:com.ubuntu.focal:tst:436710000010" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is kernel 'linux-aws' running?">
+      <ns3:object object_ref="oval:com.ubuntu.focal:obj:200" />
+      <ns3:state state_ref="oval:com.ubuntu.focal:ste:436710000010" />
+    </ns3:uname_test>
+    <ns3:uname_test id="oval:com.ubuntu.focal:tst:436710000030" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is kernel 'linux-azure' running?">
+      <ns3:object object_ref="oval:com.ubuntu.focal:obj:200" />
+      <ns3:state state_ref="oval:com.ubuntu.focal:ste:436710000030" />
+    </ns3:uname_test>
+    <ns3:uname_test id="oval:com.ubuntu.focal:tst:436710000050" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is kernel 'linux-gcp' running?">
+      <ns3:object object_ref="oval:com.ubuntu.focal:obj:200" />
+      <ns3:state state_ref="oval:com.ubuntu.focal:ste:436710000050" />
+    </ns3:uname_test>
+    <ns3:uname_test id="oval:com.ubuntu.focal:tst:436710000060" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is kernel 'linux-kvm' running?">
+      <ns3:object object_ref="oval:com.ubuntu.focal:obj:200" />
+      <ns3:state state_ref="oval:com.ubuntu.focal:ste:436710000060" />
+    </ns3:uname_test>
+    <ns3:uname_test id="oval:com.ubuntu.focal:tst:436710000070" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is kernel 'linux-oracle' running?">
+      <ns3:object object_ref="oval:com.ubuntu.focal:obj:200" />
+      <ns3:state state_ref="oval:com.ubuntu.focal:ste:436710000070" />
+    </ns3:uname_test>
+    <ns3:uname_test id="oval:com.ubuntu.focal:tst:511620000010" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is kernel 'linux-ibm' running?">
+      <ns3:object object_ref="oval:com.ubuntu.focal:obj:200" />
+      <ns3:state state_ref="oval:com.ubuntu.focal:ste:511620000010" />
+    </ns3:uname_test>
+    <ns4:variable_test id="oval:com.ubuntu.focal:tst:521010000010" version="1" check="all" check_existence="all_exist" comment="kernel 'linux-azure' version comparison">
+      <ns4:object object_ref="oval:com.ubuntu.focal:obj:210" />
+      <ns4:state state_ref="oval:com.ubuntu.focal:ste:521010000010" />
+    </ns4:variable_test>
+    <ns4:variable_test id="oval:com.ubuntu.focal:tst:572810000020" version="1" check="all" check_existence="all_exist" comment="kernel 'linux-gcp' version comparison">
+      <ns4:object object_ref="oval:com.ubuntu.focal:obj:210" />
+      <ns4:state state_ref="oval:com.ubuntu.focal:ste:572810000020" />
+    </ns4:variable_test>
+    <ns3:uname_test id="oval:com.ubuntu.focal:tst:615110000000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is kernel 'linux-xilinx-zynqmp' running?">
+      <ns3:object object_ref="oval:com.ubuntu.focal:obj:200" />
+      <ns3:state state_ref="oval:com.ubuntu.focal:ste:615110000000" />
+    </ns3:uname_test>
+    <ns4:variable_test id="oval:com.ubuntu.focal:tst:692410000010" version="1" check="all" check_existence="all_exist" comment="kernel 'linux-azure' version comparison">
+      <ns4:object object_ref="oval:com.ubuntu.focal:obj:210" />
+      <ns4:state state_ref="oval:com.ubuntu.focal:ste:692410000010" />
+    </ns4:variable_test>
+    <ns4:variable_test id="oval:com.ubuntu.focal:tst:729410000000" version="1" check="all" check_existence="all_exist" comment="kernel 'linux-azure' version comparison">
+      <ns4:object object_ref="oval:com.ubuntu.focal:obj:210" />
+      <ns4:state state_ref="oval:com.ubuntu.focal:ste:729410000000" />
+    </ns4:variable_test>
+    <ns4:variable_test id="oval:com.ubuntu.focal:tst:739210000000" version="1" check="all" check_existence="all_exist" comment="kernel 'linux-azure' version comparison">
+      <ns4:object object_ref="oval:com.ubuntu.focal:obj:210" />
+      <ns4:state state_ref="oval:com.ubuntu.focal:ste:739210000000" />
+    </ns4:variable_test>
+    <ns4:variable_test id="oval:com.ubuntu.focal:tst:749530000000" version="1" check="all" check_existence="all_exist" comment="kernel 'linux-azure' version comparison">
+      <ns4:object object_ref="oval:com.ubuntu.focal:obj:210" />
+      <ns4:state state_ref="oval:com.ubuntu.focal:ste:749530000000" />
+    </ns4:variable_test>
+    <ns5:dpkginfo_test id="oval:com.ubuntu.focal:tst:754410000000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'setuptools' package exist?">
+      <ns5:object object_ref="oval:com.ubuntu.focal:obj:581710000010" />
+      <ns5:state state_ref="oval:com.ubuntu.focal:ste:754410000000" />
+    </ns5:dpkginfo_test>
+    <ns5:dpkginfo_test id="oval:com.ubuntu.focal:tst:754410000010" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'python-setuptools' package exist?">
+      <ns5:object object_ref="oval:com.ubuntu.focal:obj:581710000000" />
+      <ns5:state state_ref="oval:com.ubuntu.focal:ste:754410000010" />
+    </ns5:dpkginfo_test>
+    <ns4:variable_test id="oval:com.ubuntu.focal:tst:758510000000" version="1" check="all" check_existence="all_exist" comment="kernel 'linux' version comparison">
+      <ns4:object object_ref="oval:com.ubuntu.focal:obj:210" />
+      <ns4:state state_ref="oval:com.ubuntu.focal:ste:758510000000" />
+    </ns4:variable_test>
+    <ns4:variable_test id="oval:com.ubuntu.focal:tst:758510000010" version="1" check="all" check_existence="all_exist" comment="kernel 'linux-azure' version comparison">
+      <ns4:object object_ref="oval:com.ubuntu.focal:obj:210" />
+      <ns4:state state_ref="oval:com.ubuntu.focal:ste:758510000010" />
+    </ns4:variable_test>
+    <ns5:dpkginfo_test id="oval:com.ubuntu.focal:tst:767410000000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'openjdk-lts' package exist?">
+      <ns5:object object_ref="oval:com.ubuntu.focal:obj:443310000000" />
+      <ns5:state state_ref="oval:com.ubuntu.focal:ste:767410000000" />
+    </ns5:dpkginfo_test>
+    </tests>
+  <objects>
+    <ns3:uname_object id="oval:com.ubuntu.focal:obj:200" version="1" />
+    <ns4:variable_object id="oval:com.ubuntu.focal:obj:210" version="1">
+      <ns4:var_ref>oval:com.ubuntu.focal:var:200</ns4:var_ref>
+    </ns4:variable_object>
+    <ns5:dpkginfo_object id="oval:com.ubuntu.focal:obj:443310000000" version="1" comment="The 'openjdk-lts' package binaries">
+      <ns5:name var_ref="oval:com.ubuntu.focal:var:443310000000" var_check="at least one" />
+    </ns5:dpkginfo_object>
+    <ns5:dpkginfo_object id="oval:com.ubuntu.focal:obj:581710000000" version="1" comment="The 'python-setuptools' package binaries">
+      <ns5:name var_ref="oval:com.ubuntu.focal:var:581710000000" var_check="at least one" />
+    </ns5:dpkginfo_object>
+    <ns5:dpkginfo_object id="oval:com.ubuntu.focal:obj:581710000010" version="1" comment="The 'setuptools' package binaries">
+      <ns5:name var_ref="oval:com.ubuntu.focal:var:581710000010" var_check="at least one" />
+    </ns5:dpkginfo_object>
+    </objects>
+  <states>
+    <ns3:uname_state id="oval:com.ubuntu.focal:ste:434310000000" version="1">
+      <ns3:os_release operation="pattern match">5\.4\.0\-\d+(\-generic|\-generic\-lpae|\-lowlatency)</ns3:os_release>
+    </ns3:uname_state>
+    <ns3:uname_state id="oval:com.ubuntu.focal:ste:436710000010" version="1">
+      <ns3:os_release operation="pattern match">5\.4\.0\-\d+(\-aws)</ns3:os_release>
+    </ns3:uname_state>
+    <ns3:uname_state id="oval:com.ubuntu.focal:ste:436710000030" version="1">
+      <ns3:os_release operation="pattern match">5\.4\.0\-\d+(\-azure)</ns3:os_release>
+    </ns3:uname_state>
+    <ns3:uname_state id="oval:com.ubuntu.focal:ste:436710000050" version="1">
+      <ns3:os_release operation="pattern match">5\.4\.0\-\d+(\-gcp)</ns3:os_release>
+    </ns3:uname_state>
+    <ns3:uname_state id="oval:com.ubuntu.focal:ste:436710000060" version="1">
+      <ns3:os_release operation="pattern match">5\.4\.0\-\d+(\-kvm)</ns3:os_release>
+    </ns3:uname_state>
+    <ns3:uname_state id="oval:com.ubuntu.focal:ste:436710000070" version="1">
+      <ns3:os_release operation="pattern match">5\.4\.0\-\d+(\-oracle)</ns3:os_release>
+    </ns3:uname_state>
+    <ns3:uname_state id="oval:com.ubuntu.focal:ste:511620000010" version="1">
+      <ns3:os_release operation="pattern match">5\.4\.0\-\d+(\-ibm)</ns3:os_release>
+    </ns3:uname_state>
+    <ns4:variable_state id="oval:com.ubuntu.focal:ste:521010000010" version="1" comment="'linux-azure' kernel version">
+      <ns4:value datatype="debian_evr_string" operation="less than">0:5.4.0-1065</ns4:value>
+    </ns4:variable_state>
+    <ns4:variable_state id="oval:com.ubuntu.focal:ste:572810000020" version="1" comment="'linux-gcp' kernel version">
+      <ns4:value datatype="debian_evr_string" operation="less than">0:5.4.0-1093</ns4:value>
+    </ns4:variable_state>
+    <ns3:uname_state id="oval:com.ubuntu.focal:ste:615110000000" version="1">
+      <ns3:os_release operation="pattern match">5\.4\.0\-\d+(\-xilinx\-zynqmp)</ns3:os_release>
+    </ns3:uname_state>
+    <ns4:variable_state id="oval:com.ubuntu.focal:ste:692410000010" version="1" comment="'linux-azure' kernel version">
+      <ns4:value datatype="debian_evr_string" operation="less than">0:5.4.0-1134</ns4:value>
+    </ns4:variable_state>
+    <ns4:variable_state id="oval:com.ubuntu.focal:ste:729410000000" version="1" comment="'linux-azure' kernel version">
+      <ns4:value datatype="debian_evr_string" operation="less than">0:5.4.0-1145</ns4:value>
+    </ns4:variable_state>
+    <ns4:variable_state id="oval:com.ubuntu.focal:ste:739210000000" version="1" comment="'linux-azure' kernel version">
+      <ns4:value datatype="debian_evr_string" operation="less than">0:5.4.0-1147</ns4:value>
+    </ns4:variable_state>
+    <ns4:variable_state id="oval:com.ubuntu.focal:ste:749530000000" version="1" comment="'linux-azure' kernel version">
+      <ns4:value datatype="debian_evr_string" operation="less than">0:5.4.0-1150</ns4:value>
+    </ns4:variable_state>
+    <ns5:dpkginfo_state id="oval:com.ubuntu.focal:ste:754410000000" version="1" comment="The binary package version is less than '45.2.0-1ubuntu0.3'">
+      <ns5:evr datatype="debian_evr_string" operation="less than">45.2.0-1ubuntu0.3</ns5:evr>
+    </ns5:dpkginfo_state>
+    <ns5:dpkginfo_state id="oval:com.ubuntu.focal:ste:754410000010" version="1" comment="The binary package version is less than '44.0.0-2ubuntu0.1+esm2'">
+      <ns5:evr datatype="debian_evr_string" operation="less than">44.0.0-2ubuntu0.1+esm2</ns5:evr>
+    </ns5:dpkginfo_state>
+    <ns4:variable_state id="oval:com.ubuntu.focal:ste:758510000000" version="1" comment="'linux' kernel version">
+      <ns4:value datatype="debian_evr_string" operation="less than">0:5.4.0-218</ns4:value>
+    </ns4:variable_state>
+    <ns4:variable_state id="oval:com.ubuntu.focal:ste:758510000010" version="1" comment="'linux-azure' kernel version">
+      <ns4:value datatype="debian_evr_string" operation="less than">0:5.4.0-1152</ns4:value>
+    </ns4:variable_state>
+    <ns5:dpkginfo_state id="oval:com.ubuntu.focal:ste:767410000000" version="1" comment="The binary package version is less than '11.0.28+6-1ubuntu1~20.04.1'">
+      <ns5:evr datatype="debian_evr_string" operation="less than">11.0.28+6-1ubuntu1~20.04.1</ns5:evr>
+    </ns5:dpkginfo_state>
+    </states>
+  <variables>
+    <local_variable id="oval:com.ubuntu.focal:var:200" version="1" datatype="debian_evr_string" comment="kernel version in evr format">
+      <concat>
+        <literal_component>0:</literal_component>
+        <regex_capture pattern="^([\d|\.]+-\d+)[-|\w]+$">
+          <object_component object_ref="oval:com.ubuntu.focal:obj:200" item_field="os_release" />
+        </regex_capture>
+      </concat>
+    </local_variable>
+    <constant_variable id="oval:com.ubuntu.focal:var:443310000000" version="1" datatype="string" comment="The 'openjdk-lts' package binaries">
+      <value>openjdk-11-demo</value>
+      <value>openjdk-11-jdk</value>
+      <value>openjdk-11-jdk-headless</value>
+      <value>openjdk-11-jre</value>
+      <value>openjdk-11-jre-headless</value>
+      <value>openjdk-11-jre-zero</value>
+      <value>openjdk-11-source</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.focal:var:581710000000" version="1" datatype="string" comment="The 'python-setuptools' package binaries">
+      <value>pypy-pkg-resources</value>
+      <value>pypy-setuptools</value>
+      <value>python-pkg-resources</value>
+      <value>python-setuptools</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.focal:var:581710000010" version="1" datatype="string" comment="The 'setuptools' package binaries">
+      <value>python3-pkg-resources</value>
+      <value>python3-setuptools</value>
+    </constant_variable>
+    </variables>
+</oval_definitions>
