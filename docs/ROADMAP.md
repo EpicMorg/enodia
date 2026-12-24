@@ -1348,17 +1348,6 @@ against the code before being written down here:
   the RHEL family (D74). Left: Astra Linux, RED OS and Alpine, once their
   repositories' origin values are read on real hosts.
 
-- Architecture-scoped CVEs on the service axis. Package-level OVAL already
-  respects architecture (Oracle's x86_64/aarch64 branches: `internal/cve/oval.go`
-  `Arch`, filtered in `internal/cve/packages.go`), but the product-level NVD/BDU
-  match reads only CPE vendor/product (`cpeName` — the CPE `target_hw` field is
-  not parsed) and BDU vendor/name, so a CVE a source tags for one architecture
-  only matches a service on any host. BDU in particular mislabels some as a
-  single arch when the bug is cross-platform, and the reverse, so this is a
-  filter to offer (read CPE `target_hw` against the host arch already collected
-  over SSH), not to apply blindly on a source whose arch tag is itself
-  unreliable.
-
 - Active notification, Zabbix-style. Beyond the live Prometheus exporter
   (→ Grafana) that exists today, push an alert to the service owner when a host
   goes vulnerable, carrying the CVSS, the date first seen, and an escalation as
@@ -1404,6 +1393,9 @@ against the code before being written down here:
 
 ## Deliberately not planned
 
+- Filtering service CVEs by host architecture. NVD and BDU almost never state
+  one for the products enodia maps: 1 of 15,020 CVEs and 231 of 4,680 records
+  (D77). Package matching keeps its architecture filter.
 - A dedicated Percona Server probe. Percona tracks MySQL's exact version
   numbering (`8.0.36-28` is MySQL 8.0.36, Percona release 28), unlike
   MariaDB's own scheme, so the `mysql` probe already reads the right

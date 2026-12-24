@@ -3516,3 +3516,30 @@ went back, its packages are not listed one by one.
 **Known limit:** a rollback that happened and was undone between two
 snapshots leaves no trace.
 
+## D77 — Service CVEs are not filtered by architecture
+
+**The idea** was to read the CPE `target_hw` field and BDU's `<platform>`,
+and drop a service CVE that the source ties to another architecture.
+
+**The sources don't carry the data.** Measured on the full NVD (2002-2026)
+and BDU exports of late October 2026, counting only products enodia maps:
+
+| | NVD | BDU |
+|---|---|---|
+| CVEs / records | 15,020 | 4,680 |
+| with an architecture | 1 | 231 |
+| naming only one | 1 | 1 |
+
+- NVD's one tag is a typo, `x84`, on Redis CVE-2021-32625. An exact
+  comparison would hide that CVE on every host.
+- BDU's 231 are all macOS and FortiOS records from 2015-2017. All but one
+  list 32-bit and 64-bit together, so they exclude nothing.
+
+**Architecture-bound CVEs exist, but only the prose says so.** A search of
+NVD descriptions finds about a dozen, such as CVE-2026-27784 (nginx),
+CVE-2022-22721 (Apache) and CVE-2026-14677 (PostgreSQL), all 32-bit only and
+none of them tagged. Guessing it from the text could hide a real
+vulnerability, for the sake of a dozen cases in 15,000.
+
+**Packages are not affected:** Oracle's OVAL does state the architecture, and
+that filter stays.
