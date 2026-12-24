@@ -216,6 +216,56 @@ jira     10.3.2     ok           2      jira-1, jira-2
 carry every observation and assessment; views only shape the table and the
 HTML report (see "Reporting").
 
+## Metrics
+
+The same data in Prometheus format comes from `enodia serve` at `/metrics`, or
+as a file from `enodia export --format prometheus`. A web server can hand that
+file out, so a cron job that already builds the HTML page needs no second
+process:
+
+```sh
+enodia collect -o inventory.jsonl
+enodia export --from inventory.jsonl --format html -o index.html
+enodia export --from inventory.jsonl --format prometheus \
+  --state /var/lib/enodia/state.json -o metrics.tmp && mv metrics.tmp metrics
+```
+
+The metrics say which hosts are vulnerable: open them to your monitoring only.
+
+| Metric | Labels besides `id` | Value |
+|---|---|---|
+| `enodia_target_info` | `product`, `owner` | 1 |
+| `enodia_patch_status`, `enodia_lifecycle_status`, `enodia_branch_status` | `status` | 1 for the current state |
+| `enodia_severity` | | 0 none, 1 info, 2 warn, 3 fail; CVEs don't affect it |
+| `enodia_eol_timestamp_seconds`, `enodia_support_end_timestamp_seconds` | | when support ends |
+| `enodia_probe_success` | | 1 if the target answered, 0 if not |
+| `enodia_last_success_timestamp_seconds` | | when it last answered |
+| `enodia_cves` | `owner`, `scope`, `severity`, `fix` | distinct open CVEs |
+| `enodia_cve_oldest_seen_timestamp_seconds` | same as `enodia_cves` | when the longest-open of them was first seen |
+
+- **`owner`** is the team from `enodia.yaml`: `owner:` on a target, or
+  `defaults.owner` for the rest.
+- **`scope`** is `package` or `service`, see
+  [Service targets and host targets](#service-targets-and-host-targets). Alert
+  on `package` first: `service` also counts CVEs the distribution has already
+  fixed by a backport.
+- **`severity`** is `critical`, `high`, `medium`, `low` or `unknown`. For
+  packages it is the distribution's own rating, except on Debian, which leaves
+  most CVEs unrated: there, and wherever a rating is missing, it is NVD's, so
+  configure `cve.nvd`.
+- **`fix`** is `available`, `subscription` (Ubuntu Pro only) or `unknown`
+  (every `service` CVE).
+
+A target with no open CVEs has zeros. One enodia has no CVE data for has no
+`enodia_cves` at all, which is not the same as clean.
+
+`--state` names a file that remembers between runs when each CVE was first seen
+and what was open on a target when it last answered. Without it there is no
+`enodia_cve_oldest_seen_timestamp_seconds`, and a target that doesn't answer
+loses its `enodia_cves`, which looks like a fix. Dates start from the first run
+with the file. In a container, mount its directory, not the file itself: the
+file is replaced on every run.
+
 ## History
 
 Save each collection under its own date, and `history` reads the directory

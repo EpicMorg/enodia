@@ -62,11 +62,12 @@ type cacheFile struct {
 	Sources     []fileSignature
 	Fingerprint string
 	ByProduct   map[string][]cachedFinding
+	Ratings     ratings `json:",omitempty"`
 }
 
 // cacheFormat is bumped whenever what a Finding carries, or how a source
 // is parsed into one, changes in a way an old cache entry can't express.
-const cacheFormat = 3
+const cacheFormat = 4
 
 // indexFingerprint identifies the parser and product tables a cache entry
 // was built with. Without it the cache's own freshness check (source-file
@@ -189,21 +190,7 @@ func LoadNVDCached(path, cacheDir string, warn func(string)) (*Index, error) {
 	if err != nil {
 		return nil, err
 	}
-	return loadCached("nvd", files, func(paths []string) (*Index, error) {
-		idx := &Index{byProduct: make(map[string][]Finding)}
-		cpeToProduct := make(map[cpeName]string, len(productCPENames)*2)
-		for product, names := range productCPENames {
-			for _, n := range names {
-				cpeToProduct[n] = product
-			}
-		}
-		for _, p := range paths {
-			if err := loadNVDFile(p, idx, cpeToProduct); err != nil {
-				return nil, err
-			}
-		}
-		return idx, nil
-	}, cacheDir, warn)
+	return loadCached("nvd", files, loadNVDFiles, cacheDir, warn)
 }
 
 func tryLoadCache(cachePath string, sigs []fileSignature, warn func(string)) *Index {
@@ -223,7 +210,7 @@ func tryLoadCache(cachePath string, sigs []fileSignature, warn func(string)) *In
 		return nil // built by a different enodia (parser or product tables changed)
 	}
 
-	idx := &Index{byProduct: make(map[string][]Finding, len(cf.ByProduct))}
+	idx := &Index{byProduct: make(map[string][]Finding, len(cf.ByProduct)), ratings: cf.Ratings}
 	for product, findings := range cf.ByProduct {
 		out := make([]Finding, 0, len(findings))
 		for _, cfF := range findings {
@@ -247,6 +234,7 @@ func writeCache(cachePath string, sigs []fileSignature, idx *Index) error {
 		Sources:     sigs,
 		Fingerprint: indexFingerprint(),
 		ByProduct:   make(map[string][]cachedFinding, len(idx.byProduct)),
+		Ratings:     idx.ratings,
 	}
 	for product, findings := range idx.byProduct {
 		out := make([]cachedFinding, len(findings))

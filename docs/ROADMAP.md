@@ -1348,10 +1348,9 @@ against the code before being written down here:
   the RHEL family (D74). Left: Astra Linux, RED OS and Alpine, once their
   repositories' origin values are read on real hosts.
 
-- Active notification, Zabbix-style. Beyond the live Prometheus exporter
-  (→ Grafana) that exists today, push an alert to the service owner when a host
-  goes vulnerable, carrying the CVSS, the date first seen, and an escalation as
-  a fix goes overdue. A Zabbix-shaped integration is the likely form.
+- Active notification. The data is there: `/metrics` has open CVEs by severity
+  and owner, and since when (D78). Left: a Zabbix template, example alert
+  rules for Alertmanager, and maybe a webhook for sites with neither.
 
 ## Later
 

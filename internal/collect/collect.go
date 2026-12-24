@@ -106,6 +106,7 @@ func one(ctx context.Context, t probe.Target, opts Options) probe.Observation {
 		}
 		obs, err = p.Probe(ctx, t)
 		if err == nil {
+			obs.Owner = t.Owner
 			obs.Normalized = version.Clean(obs.Version)
 			if obs.Edition == "" {
 				obs.Edition = version.Edition(obs.Version)
@@ -118,7 +119,7 @@ func one(ctx context.Context, t probe.Target, opts Options) probe.Observation {
 	}
 
 	obs.Kind = "observation"
-	obs.ID, obs.Name, obs.Product = t.ID, t.Name, t.Product
+	obs.ID, obs.Name, obs.Owner, obs.Product = t.ID, t.Name, t.Owner, t.Product
 	if obs.CollectedAt.IsZero() {
 		obs.CollectedAt = time.Now().UTC()
 	}
@@ -129,7 +130,7 @@ func one(ctx context.Context, t probe.Target, opts Options) probe.Observation {
 
 func failed(t probe.Target, err error) probe.Observation {
 	return probe.Observation{
-		Kind: "observation", ID: t.ID, Name: t.Name, Product: t.Product,
+		Kind: "observation", ID: t.ID, Name: t.Name, Owner: t.Owner, Product: t.Product,
 		CollectedAt: time.Now().UTC(),
 		Error:       err.Error(), ErrorKind: probe.Kind(err),
 	}

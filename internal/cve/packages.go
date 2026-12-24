@@ -121,11 +121,12 @@ type packageAggregate struct {
 	newest     *ovalAdvisory // the advisory carrying the newest fix
 	pro        bool          // some fix needs Ubuntu Pro
 	free       string        // the newest fix that doesn't, set by addOVAL only
+	perCVE     map[string]packageCVE
 }
 
 // addOVAL is add for a fix that may need Ubuntu Pro.
 func (a *packageAggregate) addOVAL(fixed string, pro bool, adv *ovalAdvisory) {
-	a.add(fixed, adv.Severity, adv)
+	a.addFix(fixed, adv.Severity, !pro, adv)
 	if pro {
 		a.pro = true
 	} else if a.free == "" || a.cmp(fixed, a.free) > 0 {
@@ -133,10 +134,28 @@ func (a *packageAggregate) addOVAL(fixed string, pro bool, adv *ovalAdvisory) {
 	}
 }
 
-func (a *packageAggregate) add(fixed, severity string, adv *ovalAdvisory, cves ...string) {
-	a.cves = append(a.cves, cves...)
+func (a *packageAggregate) add(fixed, severity string, cves ...string) {
+	a.addFix(fixed, severity, true, nil, cves...)
+}
+
+func (a *packageAggregate) addFix(fixed, severity string, free bool, adv *ovalAdvisory, cves ...string) {
 	if adv != nil {
-		a.cves = append(a.cves, adv.CVEs...)
+		cves = append(cves, adv.CVEs...)
+	}
+	a.cves = append(a.cves, cves...)
+	if a.perCVE == nil {
+		a.perCVE = map[string]packageCVE{}
+	}
+	level := severityLevel(severity)
+	for _, id := range cves {
+		d := a.perCVE[id]
+		d.free = d.free || free
+		if d.severity == "" || levelRank(level) > levelRank(d.severity) {
+			d.severity = level
+		}
+		a.perCVE[id] = d
+	}
+	if adv != nil {
 		if adv.ID != "" && !slices.Contains(a.advisories, adv.ID) {
 			a.advisories = append(a.advisories, adv.ID)
 		}
@@ -166,6 +185,7 @@ func (a *packageAggregate) finding(source, pkg, installed string) (Finding, bool
 		RangeText:        "< " + a.fixed,
 		Severity:         a.severity,
 		Title:            fmt.Sprintf("%s %s: %d CVE(s) fixed in %s", pkg, installed, len(cves), a.fixed),
+		perCVE:           a.perCVE,
 	}
 	if a.pro && (a.free == "" || a.cmp(a.free, a.fixed) < 0) {
 		f.Subscription, f.FreeFixedVersion = "Ubuntu Pro", a.free

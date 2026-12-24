@@ -136,6 +136,7 @@ type ParserSpec struct {
 type Target struct {
 	ID      string // stable across renames; metrics and history key off this
 	Name    string // display name
+	Owner   string // the team responsible for it, "" when config names none
 	Product string
 	Address string // as written by the user; each probe parses it itself
 
@@ -173,6 +174,7 @@ type Observation struct {
 	Kind    string `json:"kind"` // always "observation"
 	ID      string `json:"id"`
 	Name    string `json:"name"`
+	Owner   string `json:"owner,omitempty"` // from config, see Target.Owner
 	Product string `json:"product,omitempty"`
 
 	Version    string `json:"version,omitempty"`    // exactly as the service reported it

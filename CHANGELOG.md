@@ -21,11 +21,23 @@ below lives in `docs/DECISIONS.md`, referenced by its `D`-number.
   or `changed from <version>` when the order can't be told. It also names
   packages that went back to an older version on a host. In JSON: `change`,
   `previousVersion`, `packageRollbacks` (D76).
+- Prometheus metrics for CVEs: `enodia_cves` counts the open ones per target by
+  scope, severity and whether a fix is available, and
+  `enodia_cve_oldest_seen_timestamp_seconds` says since when. Also new:
+  `enodia_probe_success` and `enodia_last_success_timestamp_seconds` (D78).
+- `--state` for `serve` and `export --format prometheus`: a file that keeps
+  those dates between runs, and the last known CVEs of a target that doesn't
+  answer (D78).
+- `owner` on a target, or in `defaults`: the team responsible, as a label in
+  the metrics and a field in JSON (D78).
 - README: which CVEs a service target finds and which a host target finds,
   why the two can disagree, and which to add.
 
 ### Changed
 
+- `enodia_target_info` has a new `owner` label (D78).
+- The parsed BDU and NVD cache is rebuilt once after the upgrade, which makes
+  the first run slower (D78).
 - Third-party packages are no longer compared against the distribution's security
   data, which doesn't describe them. A package whose origin the host can't
   tell is still matched as before (D74).

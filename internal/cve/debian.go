@@ -136,7 +136,7 @@ func (idx *Index) lookupDebian(q PackageQuery) []Finding {
 		agg := packageAggregate{cmp: version.CompareDebian, rank: urgencyRank}
 		for _, fix := range byPkg[src] {
 			if version.CompareDebian(have, fix.Fixed) < 0 {
-				agg.add(fix.Fixed, fix.Urgency, nil, fix.CVE)
+				agg.add(fix.Fixed, fix.Urgency, fix.CVE)
 			}
 		}
 		if f, ok := agg.finding("debian", src, have); ok {

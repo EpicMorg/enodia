@@ -14,6 +14,7 @@ import (
 	"github.com/EpicMorg/enodia/internal/collect"
 	"github.com/EpicMorg/enodia/internal/config"
 	"github.com/EpicMorg/enodia/internal/cve"
+	"github.com/EpicMorg/enodia/internal/cvestate"
 	"github.com/EpicMorg/enodia/internal/evaluate"
 	"github.com/EpicMorg/enodia/internal/inventory"
 	"github.com/EpicMorg/enodia/internal/probe"
@@ -137,7 +138,8 @@ func assess(ctx context.Context, inv *inventory.File, policy evaluate.Policy, re
 		}
 
 		var findings []cve.Finding
-		if cveProduct, cveVersion, edition, ok := cve.Subject(o.Product, o.Version, o.Extra); ok {
+		cveProduct, cveVersion, edition, ok := cve.Subject(o.Product, o.Version, o.Extra)
+		if ok {
 			findings = cveIndex.Lookup(cveProduct, cveVersion, edition)
 		}
 		pkgQuery := cve.PackageQuery{
@@ -153,6 +155,9 @@ func assess(ctx context.Context, inv *inventory.File, policy evaluate.Policy, re
 			CVEFindings: findings,
 
 			UncoveredPackages: cveIndex.UncoveredPackages(pkgQuery),
+
+			OpenCVEs:  cveIndex.OpenCVEs(findings),
+			CVEScopes: cveIndex.CoveredScopes(cveProduct, cveVersion, pkgQuery),
 		}, asOf, policy))
 	}
 	return out
@@ -257,6 +262,16 @@ func loadOneCVESource(
 		return load(sourcePath)
 	}
 	return loadCached(sourcePath, cacheDir, warn)
+}
+
+const stateFlagUsage = "file remembering when each CVE was first seen and what was last known about a target that doesn't answer"
+
+// openState opens the --state file, or returns nil when none was given.
+func openState(path string) (*cvestate.State, error) {
+	if path == "" {
+		return nil, nil
+	}
+	return cvestate.Open(path)
 }
 
 // worstSeverity is the max OverallSeverity across every assessment.

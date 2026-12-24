@@ -3543,3 +3543,43 @@ vulnerability, for the sake of a dozen cases in 15,000.
 
 **Packages are not affected:** Oracle's OVAL does state the architecture, and
 that filter stays.
+
+## D78 — CVE metrics, and a state file for their dates
+
+**enodia publishes, the monitoring alerts.** Delivery, escalation,
+acknowledgement and maintenance windows already exist in Zabbix and
+Alertmanager. enodia gives them counts, an owner and a date; the thresholds
+(such as 7 days for critical) stay on their side.
+
+**Counts, not one series per CVE.** A host one kernel behind has over a
+thousand. The list itself stays in the report.
+
+**Package and service CVEs are separate series** (`scope`). The service axis
+can't see backports, so alerting on the sum would page people for CVEs the
+distribution has already fixed.
+
+**Severity on Debian comes from NVD first.** Of the 48,355 fixed entries the
+tracker had for bookworm in October 2026, 88% carry no urgency, 0.3% are
+"high", and there is no "critical", so an alert on critical and high would
+almost never fire. NVD rates 92% of the same CVEs. Other distributions keep
+their own rating (Red Hat's Important counts as high), with NVD filling gaps.
+What nobody rates is `unknown`, never dropped. For this the NVD index now
+keeps the level of every CVE, not only those of mapped products.
+
+**Zero, absent and stale are three different things:**
+- checked and clean: every combination is written as 0;
+- nothing to check against (no feed, an unknown release, no package list): no
+  series;
+- the target didn't answer: its last known numbers, with
+  `enodia_probe_success` 0. Otherwise an outage would close the alert.
+
+**The state file is optional and explicit** (`--state`, for `serve` and
+`export`). It is the first thing enodia keeps that can't be rebuilt, so:
+- a corrupt or unwritable file is an error at start, not a silent reset;
+- it is replaced in one step, and an inventory older than the last one
+  applied is refused;
+- a CVE that disappears and comes back starts a new date, but one that is
+  hidden because its feed was missing for a run keeps the old one.
+
+`export` has the flag so that a static site needs no `serve` next to it, which
+would collect from the whole fleet a second time.

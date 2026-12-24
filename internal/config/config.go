@@ -223,6 +223,7 @@ type Defaults struct {
 	Concurrency int      `yaml:"concurrency,omitempty"`
 	Retries     int      `yaml:"retries,omitempty"`
 	Backoff     Duration `yaml:"backoff,omitempty"`
+	Owner       string   `yaml:"owner,omitempty"` // for targets that name none
 }
 
 // TLSSpec is the on-disk shape of probe.TLSSettings.
@@ -254,6 +255,10 @@ type TargetSpec struct {
 	Name    string `yaml:"name,omitempty"`
 	Product string `yaml:"product"`
 	Address string `yaml:"address"`
+
+	// Owner is the team that acts on this target's findings. Only passed
+	// through, to the report and the metrics' "owner" label.
+	Owner string `yaml:"owner,omitempty"`
 
 	// Credentials names an entry in the credential store. Empty means the
 	// target is probed without credentials.
@@ -429,10 +434,15 @@ func (c *Config) Build(warn func(string)) ([]probe.Target, error) {
 		if name == "" {
 			name = ts.ID
 		}
+		owner := ts.Owner
+		if owner == "" {
+			owner = c.Defaults.Owner
+		}
 
 		out = append(out, probe.Target{
 			ID:                     ts.ID,
 			Name:                   name,
+			Owner:                  owner,
 			Product:                ts.Product,
 			Address:                ts.Address,
 			Creds:                  creds,

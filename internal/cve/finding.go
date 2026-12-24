@@ -47,7 +47,8 @@ type Finding struct {
 	Subscription     string `json:",omitempty"`
 	FreeFixedVersion string `json:",omitempty"`
 
-	rng versionRange
+	rng    versionRange
+	perCVE map[string]packageCVE // set only on package-level findings, by CVE id
 }
 
 // CVSS is one structured rating: the CVSS version it's scored in, its base
@@ -113,6 +114,7 @@ type Index struct {
 	// lists; PostgreSQL's, only the majors its table names. Its verdict
 	// holds only there — any other release keeps BDU's and NVD's findings.
 	vendorCovers map[string]func(parts []int) bool
+	ratings      ratings // nil unless cve.nvd.path is configured
 }
 
 // vendorSources are the Finding.Source values of vendors' own data.
@@ -236,6 +238,9 @@ func MergeIndex(a, b *Index) *Index {
 	}
 	if a.alpine == nil {
 		a.alpine = b.alpine
+	}
+	if a.ratings == nil {
+		a.ratings = b.ratings
 	}
 	for product, ids := range b.vendorCVEs {
 		if a.vendorCVEs == nil {

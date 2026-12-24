@@ -4,9 +4,12 @@ package render
 
 import (
 	"bytes"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/EpicMorg/enodia/internal/cve"
 	"github.com/EpicMorg/enodia/internal/evaluate"
 )
 
@@ -93,5 +96,52 @@ func TestLabelEscaping(t *testing.T) {
 		if got := label(c.in); got != c.want {
 			t.Errorf("label(%q) = %q, want %q", c.in, got, c.want)
 		}
+	}
+}
+
+func TestPrometheusCVEs(t *testing.T) {
+	seen := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	open := func(id, severity, fix string, at time.Time) cve.OpenCVE {
+		return cve.OpenCVE{ID: id, Scope: cve.ScopePackage, Severity: severity, Fix: fix, FirstSeen: at}
+	}
+	r := Report{Assessments: []evaluate.Assessment{
+		{ID: "u", Product: "ubuntu", Owner: "billing", CVEScopes: []string{cve.ScopePackage}, LastSuccess: seen, OpenCVEs: []cve.OpenCVE{
+			open("CVE-2024-1", cve.LevelHigh, cve.FixAvailable, seen.Add(time.Hour)),
+			open("CVE-2024-2", cve.LevelHigh, cve.FixAvailable, seen),
+			open("CVE-2024-3", cve.LevelLow, cve.FixSubscription, time.Time{}),
+		}},
+		{ID: "nodata", Product: "generic"},
+		{ID: "down", Product: "redis", Reason: evaluate.ReasonProbeFailed},
+		{ID: "skipped", Product: "redis", Reason: evaluate.ReasonSkipped},
+	}}
+	var buf bytes.Buffer
+	if err := Prometheus(&buf, r); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	high := `{id="u",owner="billing",scope="package",severity="high",fix="available"} `
+	for _, want := range []string{
+		`enodia_target_info{id="u",product="ubuntu",owner="billing"} 1`,
+		`enodia_cves` + high + "2\n",
+		`enodia_cves{id="u",owner="billing",scope="package",severity="critical",fix="available"} 0`,
+		`enodia_cves{id="u",owner="billing",scope="package",severity="low",fix="subscription"} 1`,
+		`enodia_cve_oldest_seen_timestamp_seconds` + high + strconv.FormatInt(seen.Unix(), 10),
+		`enodia_probe_success{id="u"} 1`, `enodia_probe_success{id="down"} 0`,
+		`enodia_last_success_timestamp_seconds{id="u"} ` + strconv.FormatInt(seen.Unix(), 10),
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+	for _, unwanted := range []string{
+		`enodia_cves{id="nodata"`, `enodia_cves{id="down"`, `enodia_probe_success{id="skipped"`,
+		`enodia_last_success_timestamp_seconds{id="down"`,
+	} {
+		if strings.Contains(out, unwanted) {
+			t.Errorf("unexpected %q", unwanted)
+		}
+	}
+	if n := strings.Count(out, "\nenodia_cve_oldest_seen_timestamp_seconds{"); n != 1 {
+		t.Errorf("got %d oldest-seen series, want 1: none for zero counts or unknown dates", n)
 	}
 }
